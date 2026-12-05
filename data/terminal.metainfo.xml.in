@@ -11,26 +11,27 @@
   <summary>Use the command line</summary>
   <description>
     <p>Terminal is a terminal emulator application for accessing a UNIX shell environment which can be used to run programs available on your system.</p>
+    <p>Based on upstream work by elementary, Inc.</p>
   </description>
 
   <screenshots>
     <screenshot environment="pantheon" type="default">
-      <image>https://raw.githubusercontent.com/elementary/terminal/8.1.0/data/screenshot.png</image>
+      <image>https://raw.githubusercontent.com/oculus-desktop/oculus-desktop/HEAD/data/screenshot.png</image>
     </screenshot>
     <screenshot environment="pantheon">
-      <image>https://raw.githubusercontent.com/elementary/terminal/8.1.0/data/screenshot-light.png</image>
+      <image>https://raw.githubusercontent.com/oculus-desktop/oculus-desktop/HEAD/data/screenshot-light.png</image>
     </screenshot>
     <screenshot environment="pantheon">
-      <image>https://raw.githubusercontent.com/elementary/terminal/8.1.0/data/screenshot-high-contrast.png</image>
+      <image>https://raw.githubusercontent.com/oculus-desktop/oculus-desktop/HEAD/data/screenshot-high-contrast.png</image>
     </screenshot>
     <screenshot environment="pantheon">
-      <image>https://raw.githubusercontent.com/elementary/terminal/8.1.0/data/screenshot-find.png</image>
+      <image>https://raw.githubusercontent.com/oculus-desktop/oculus-desktop/HEAD/data/screenshot-find.png</image>
     </screenshot>
     <screenshot environment="pantheon">
-      <image>https://raw.githubusercontent.com/elementary/terminal/8.1.0/data/screenshot-custom-style.png</image>
+      <image>https://raw.githubusercontent.com/oculus-desktop/oculus-desktop/HEAD/data/screenshot-custom-style.png</image>
     </screenshot>
     <screenshot environment="pantheon">
-      <image>https://raw.githubusercontent.com/elementary/terminal/8.1.0/data/screenshot-paste-protection.png</image>
+      <image>https://raw.githubusercontent.com/oculus-desktop/oculus-desktop/HEAD/data/screenshot-paste-protection.png</image>
     </screenshot>
   </screenshots>
 
@@ -40,18 +41,15 @@
     <binary>io.elementary.terminal</binary>
   </provides>
 
-  <url type="bugtracker">https://github.com/elementary/terminal/issues</url>
-  <url type="donation">https://elementary.io/get-involved#funding</url>
-  <url type="help">https://github.com/elementary/terminal/discussions/categories/q-a</url>
-  <url type="homepage">https://elementary.io/</url>
-  <url type="translate">https://l10n.elementary.io/projects/terminal/</url>
-  <url type="vcs-browser">https://github.com/elementary/terminal</url>
+  <url type="bugtracker">https://github.com/oculus-desktop/os-image/issues</url>
+  <url type="help">https://oculusdesktop.com/help</url>
+  <url type="homepage">https://oculusdesktop.com/</url>
+  <url type="vcs-browser">https://github.com/oculus-desktop/oculus-desktop</url>
 
-  <developer id="org.elementaryos">
-    <name>elementary, Inc.</name>
+  <developer id="com.oculusdesktop">
+    <name>Oculus Desktop Project</name>
   </developer>
-  <project_group>elementary</project_group>
-  <update_contact>contact_AT_elementary.io</update_contact>
+  <project_group>Oculus Desktop</project_group>
 
   <releases>
     <release version="8.1.0" date="2026-08-03" urgency="medium">
@@ -67,11 +65,11 @@
        </ul>
      </description>
      <issues>
-       <issue url="https://github.com/elementary/terminal/issues/311">Elementary terminal does not properly respect -e flag</issue>
-       <issue url="https://github.com/elementary/terminal/issues/655">Show the number of tabs</issue>
-       <issue url="https://github.com/elementary/terminal/issues/929">Tab closes after command launched from commandline exits</issue>
-       <issue url="https://github.com/elementary/terminal/issues/1010">Add RequestAttention DBus method for tabs needing input</issue>
-       <issue url="https://github.com/elementary/terminal/pull/1005">Fix secondary click foreground process</issue>
+       <issue>Elementary terminal does not properly respect -e flag</issue>
+       <issue>Show the number of tabs</issue>
+       <issue>Tab closes after command launched from commandline exits</issue>
+       <issue>Add RequestAttention DBus method for tabs needing input</issue>
+       <issue>Fix secondary click foreground process</issue>
      </issues>
     </release>
 
@@ -92,16 +90,16 @@
         </ul>
       </description>
       <issues>
-        <issue url="https://github.com/elementary/terminal/issues/469">Ctrl + Click to open URLs</issue>
-        <issue url="https://github.com/elementary/terminal/issues/510">Natural Copy/Paste. Ctrl+c clears the highlighted word. Ctrl+x doesn't.</issue>
-        <issue url="https://github.com/elementary/terminal/issues/526">Changing font size when terminal has lots of output is slow.</issue>
-        <issue url="https://github.com/elementary/terminal/issues/643">Port Terminal to GTK4</issue>
-        <issue url="https://github.com/elementary/terminal/issues/653">Links open when clicking on Terminal app in Alt+Tab</issue>
-        <issue url="https://github.com/elementary/terminal/issues/714">Allow to use Ctrl+Backspace for deleting words to the left</issue>
-        <issue url="https://github.com/elementary/terminal/issues/870">Add icon names for Launcher actions</issue>
-        <issue url="https://github.com/elementary/terminal/issues/943">Alt + Up doesn't work in tmux</issue>
-        <issue url="https://github.com/elementary/terminal/issues/955">Using Alt + digit to change tabs clashes with readline</issue>
-        <issue url="https://github.com/elementary/terminal/issues/975">Vanilla "Custom" theme: apt output sometimes invisible through SSH</issue>
+        <issue>Ctrl + Click to open URLs</issue>
+        <issue>Natural Copy/Paste. Ctrl+c clears the highlighted word. Ctrl+x doesn't.</issue>
+        <issue>Changing font size when terminal has lots of output is slow.</issue>
+        <issue>Port Terminal to GTK4</issue>
+        <issue>Links open when clicking on Terminal app in Alt+Tab</issue>
+        <issue>Allow to use Ctrl+Backspace for deleting words to the left</issue>
+        <issue>Add icon names for Launcher actions</issue>
+        <issue>Alt + Up doesn't work in tmux</issue>
+        <issue>Using Alt + digit to change tabs clashes with readline</issue>
+        <issue>Vanilla "Custom" theme: apt output sometimes invisible through SSH</issue>
       </issues>
     </release>
 
@@ -114,9 +112,9 @@
         </ul>
       </description>
       <issues>
-        <issue url="https://github.com/elementary/terminal/issues/922">Launch link in web browser sends incorrect uri to browser</issue>
-        <issue url="https://github.com/elementary/terminal/issues/920">Clear screen does not work properly if there is pending input</issue>
-        <issue url="https://github.com/elementary/terminal/issues/832">Setting to hide tab title when there is only one tab no more work</issue>
+        <issue>Launch link in web browser sends incorrect uri to browser</issue>
+        <issue>Clear screen does not work properly if there is pending input</issue>
+        <issue>Setting to hide tab title when there is only one tab no more work</issue>
       </issues>
     </release>
 
@@ -128,7 +126,7 @@
         </ul>
       </description>
       <issues>
-        <issue url="https://github.com/elementary/terminal/issues/891">Pasting text with trailing newline(s) trigger multiple command warning</issue>
+        <issue>Pasting text with trailing newline(s) trigger multiple command warning</issue>
       </issues>
     </release>
 
@@ -140,9 +138,9 @@
         </ul>
       </description>
       <issues>
-        <issue url="https://github.com/elementary/terminal/issues/876">Dropping a file with '#' in the name causes truncation</issue>
-        <issue url="https://github.com/elementary/terminal/issues/861">Inconsistent line breaks when pasting</issue>
-        <issue url="https://github.com/elementary/terminal/issues/831">Process exit status icon remains forever</issue>
+        <issue>Dropping a file with '#' in the name causes truncation</issue>
+        <issue>Inconsistent line breaks when pasting</issue>
+        <issue>Process exit status icon remains forever</issue>
       </issues>
     </release>
 
@@ -160,12 +158,12 @@
         </ul>
       </description>
       <issues>
-        <issue url="https://github.com/elementary/terminal/issues/873">Requires exit twice to close one tab</issue>
-        <issue url="https://github.com/elementary/terminal/issues/872">Crash when exiting one tab</issue>
-        <issue url="https://github.com/elementary/terminal/issues/865">Show all detected unsafe paste warnings</issue>
-        <issue url="https://github.com/elementary/terminal/issues/840">Title in titlebar not centered</issue>
-        <issue url="https://github.com/elementary/terminal/issues/698">When using screen tab title does not change</issue>
-        <issue url="https://github.com/elementary/terminal/issues/646">Terminal tab title no change when ssh server</issue>
+        <issue>Requires exit twice to close one tab</issue>
+        <issue>Crash when exiting one tab</issue>
+        <issue>Show all detected unsafe paste warnings</issue>
+        <issue>Title in titlebar not centered</issue>
+        <issue>When using screen tab title does not change</issue>
+        <issue>Terminal tab title no change when ssh server</issue>
       </issues>
     </release>
 
@@ -177,8 +175,8 @@
         </ul>
       </description>
       <issues>
-        <issue url="https://github.com/elementary/terminal/issues/845">Terminal Tabs require 3 tab key presses to get focus</issue>
-        <issue url="https://github.com/elementary/terminal/issues/853">Tab that is dragged out of window does not close</issue>
+        <issue>Terminal Tabs require 3 tab key presses to get focus</issue>
+        <issue>Tab that is dragged out of window does not close</issue>
       </issues>
     </release>
 
@@ -192,10 +190,10 @@
         </ul>
       </description>
       <issues>
-        <issue url="https://github.com/elementary/terminal/issues/834">Tab cycling is not cyclic</issue>
-        <issue url="https://github.com/elementary/terminal/issues/821">The new terminal (v6.3.0) is opening with ever increasing geometry</issue>
-        <issue url="https://github.com/elementary/terminal/issues/820">The new terminal (v6.3.0) is destroying current process on Ctrl-L</issue>
-        <issue url="https://github.com/elementary/terminal/issues/819">Reset action uses Ctrl+K as hotkey</issue>
+        <issue>Tab cycling is not cyclic</issue>
+        <issue>The new terminal (v6.3.0) is opening with ever increasing geometry</issue>
+        <issue>The new terminal (v6.3.0) is destroying current process on Ctrl-L</issue>
+        <issue>Reset action uses Ctrl+K as hotkey</issue>
       </issues>
     </release>
 
@@ -219,14 +217,14 @@
         </ul>
       </description>
       <issues>
-        <issue url="https://github.com/elementary/terminal/issues/814">New window created with Ctrl Shift N has zero tabs and is transparent</issue>
-        <issue url="https://github.com/elementary/terminal/issues/812">Notifications are not withdrawn</issue>
-        <issue url="https://github.com/elementary/terminal/issues/806">Fails to build in Launchpad due to tests</issue>
-        <issue url="https://github.com/elementary/terminal/issues/793">Drag-drop command bypasses sudo warning</issue>
-        <issue url="https://github.com/elementary/terminal/issues/682">Color issue in new version of Terminal</issue>
-        <issue url="https://github.com/elementary/terminal/issues/442">Show percentage while zooming in with Ctrl+Scroll</issue>
-        <issue url="https://github.com/elementary/terminal/issues/181">Support clearing the screen mid process (Reset + Clear)</issue>
-        <issue url="https://github.com/elementary/terminal/issues/73">Open relevant tab when clicking on a task finished notification</issue>
+        <issue>New window created with Ctrl Shift N has zero tabs and is transparent</issue>
+        <issue>Notifications are not withdrawn</issue>
+        <issue>Fails to build in Launchpad due to tests</issue>
+        <issue>Drag-drop command bypasses sudo warning</issue>
+        <issue>Color issue in new version of Terminal</issue>
+        <issue>Show percentage while zooming in with Ctrl+Scroll</issue>
+        <issue>Support clearing the screen mid process (Reset + Clear)</issue>
+        <issue>Open relevant tab when clicking on a task finished notification</issue>
       </issues>
     </release>
 
@@ -245,11 +243,11 @@
         </ul>
       </description>
       <issues>
-        <issue url="https://github.com/elementary/terminal/issues/596">No terminal bell any more</issue>
-        <issue url="https://github.com/elementary/terminal/issues/728">Incomplete man page</issue>
-        <issue url="https://github.com/elementary/terminal/issues/736">When creating a new terminal window at a apecified working directory, an additional default tab is also opened</issue>
-        <issue url="https://github.com/elementary/terminal/issues/741">Tabs and tab-zooms not saved to settings continuously</issue>
-        <issue url="https://github.com/elementary/terminal/issues/752">The F11 shortcut key causes the maximize/unmaximize button to fail</issue>
+        <issue>No terminal bell any more</issue>
+        <issue>Incomplete man page</issue>
+        <issue>When creating a new terminal window at a apecified working directory, an additional default tab is also opened</issue>
+        <issue>Tabs and tab-zooms not saved to settings continuously</issue>
+        <issue>The F11 shortcut key causes the maximize/unmaximize button to fail</issue>
       </issues>
     </release>
 
@@ -263,10 +261,10 @@
         </ul>
       </description>
       <issues>
-        <issue url="https://github.com/elementary/terminal/issues/625">Some characters are incorrectly escaped in links in Terminal</issue>
-        <issue url="https://github.com/elementary/terminal/issues/676">Keybinds for micro text editor do not work</issue>
-        <issue url="https://github.com/elementary/terminal/issues/681">Option to start minimized</issue>
-        <issue url="https://github.com/elementary/terminal/issues/696">Pressing the menu key doesn't refresh the context menu</issue>
+        <issue>Some characters are incorrectly escaped in links in Terminal</issue>
+        <issue>Keybinds for micro text editor do not work</issue>
+        <issue>Option to start minimized</issue>
+        <issue>Pressing the menu key doesn't refresh the context menu</issue>
       </issues>
     </release>
 
@@ -278,7 +276,7 @@
         </ul>
       </description>
       <issues>
-        <issue url="https://github.com/elementary/terminal/issues/689">Notification displays timestamp when HISTTIMEFORMAT is set</issue>
+        <issue>Notification displays timestamp when HISTTIMEFORMAT is set</issue>
       </issues>
     </release>
 
