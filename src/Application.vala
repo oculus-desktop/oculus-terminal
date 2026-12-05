@@ -17,7 +17,7 @@ public class Terminal.Application : Gtk.Application {
 
     public Application () {
         Object (
-            application_id: "io.elementary.terminal", /* Ensures only one instance runs */
+            application_id: "com.oculusdesktop.terminal", /* Ensures only one instance runs */
             flags: ApplicationFlags.HANDLES_COMMAND_LINE | ApplicationFlags.CAN_OVERRIDE_APP_ID
         );
     }
@@ -319,7 +319,7 @@ public class Terminal.Application : Gtk.Application {
         new Themes (); // Start listening to gsettings to sync headerbar dark style preference
 
         var provider = new Gtk.CssProvider ();
-        provider.load_from_resource ("/io/elementary/terminal/Application.css");
+        provider.load_from_resource ("/com/oculusdesktop/terminal/Application.css");
 
         /* Vte.Terminal itself registers its default styling with the APPLICATION priority:
          * https://gitlab.gnome.org/GNOME/vte/blob/0.68.0/src/vtegtk.cc#L844-847

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Copyright 2015–2022 elementary, Inc. <contact@elementary.io> -->
 <component type="desktop-application">
-  <id>io.elementary.terminal</id>
-  <launchable type="desktop-id">io.elementary.terminal.desktop</launchable>
-  <translation type="gettext">io.elementary.terminal</translation>
+  <id>com.oculusdesktop.terminal</id>
+  <launchable type="desktop-id">com.oculusdesktop.terminal.desktop</launchable>
+  <translation type="gettext">com.oculusdesktop.terminal</translation>
   <metadata_license>CC0</metadata_license>
   <project_license>GPL-3.0+</project_license>
 
@@ -38,7 +38,7 @@
   <content_rating type="oars-1.1" />
 
   <provides>
-    <binary>io.elementary.terminal</binary>
+    <binary>com.oculusdesktop.terminal</binary>
   </provides>
 
   <url type="bugtracker">https://github.com/oculus-desktop/os-image/issues</url>
@@ -52,6 +52,11 @@
   <project_group>Oculus Desktop</project_group>
 
   <releases>
+    <release version="27.0" date="2026-12-05" urgency="medium">
+      <description>
+        <p>Part of Oculus Desktop 27.0.</p>
+      </description>
+    </release>
     <release version="8.1.0" date="2026-08-03" urgency="medium">
      <description>
        <p>New features:</p>

@@ -2,8 +2,8 @@
 Name=Terminal
 GenericName=Terminal
 Comment=Use the command line
-TryExec=io.elementary.terminal
-Exec=io.elementary.terminal
+TryExec=com.oculusdesktop.terminal
+Exec=com.oculusdesktop.terminal
 # TRANSLATORS: Do NOT translate or transliterate this text (this is an icon file name)!
 Icon=utilities-terminal
 Type=Application
@@ -16,14 +16,14 @@ Actions=NewWindow;NewRootWindow;NewToolboxWindow;
 [Desktop Action NewWindow]
 Name=New Window
 Icon=window-new
-Exec=io.elementary.terminal -n
+Exec=com.oculusdesktop.terminal -n
 
 [Desktop Action NewRootWindow]
 Name=New Root Tab
 Icon=dialog-password
-Exec=io.elementary.terminal -e "sudo -s"
+Exec=com.oculusdesktop.terminal -e "sudo -s"
 
 [Desktop Action NewToolboxWindow]
 Name=New Toolbox Window
 Icon=xsi-toolbox-symbolic
-Exec=io.elementary.terminal -n -e oculus-toolbox-enter
+Exec=com.oculusdesktop.terminal -n -e oculus-toolbox-enter

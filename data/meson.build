@@ -60,5 +60,5 @@ if desktop_file_validate.found()
 endif
 
 install_man(
-    'io.elementary.terminal.1'
+    'com.oculusdesktop.terminal.1'
 )

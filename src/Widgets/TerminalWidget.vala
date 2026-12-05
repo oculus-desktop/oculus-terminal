@@ -69,9 +69,9 @@ namespace Terminal {
         public const string[] ACCELS_ZOOM_OUT = { "<Control>minus", "<Control>KP_Subtract", null };
 
         private const string SEND_PROCESS_FINISHED_BASH = "dbus-send --type=method_call " +
-                                                          "--session --dest=io.elementary.terminal " +
-                                                          "/io/elementary/terminal " +
-                                                          "io.elementary.terminal.ProcessFinished " +
+                                                          "--session --dest=com.oculusdesktop.terminal " +
+                                                          "/com/oculusdesktop/terminal " +
+                                                          "com.oculusdesktop.terminal.ProcessFinished " +
                                                           "string:$PANTHEON_TERMINAL_ID " +
                                                           "string:\"$(fc -nl -1 | cut -c 3-)\" " +
                                                           "int32:\$__bp_last_ret_value >/dev/null 2>&1";

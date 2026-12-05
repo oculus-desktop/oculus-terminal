@@ -1,10 +1,10 @@
 [Desktop Entry]
 Name=Terminal
-TryExec=io.elementary.terminal
-Exec=io.elementary.terminal -w %u
+TryExec=com.oculusdesktop.terminal
+Exec=com.oculusdesktop.terminal -w %u
 Icon=utilities-terminal
 Type=Application
 StartupNotify=true
-X-GNOME-Gettext-Domain=io.elementary.terminal
+X-GNOME-Gettext-Domain=com.oculusdesktop.terminal
 NoDisplay=true
 MimeType=inode/directory;
