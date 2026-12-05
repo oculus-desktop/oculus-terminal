@@ -68,7 +68,7 @@ public class Terminal.TerminalView : Granite.Bin {
             autohide = Application.settings.get_enum ("tab-bar-behavior") == 1,
             expand_tabs = false,
             inverted = true,
-            start_action_widget = new_tab_button,
+            start_action_widget = MainWindow.create_new_tab_widget (new_tab_button),
             end_action_widget = tab_history_button,
             view = tab_view,
         };
@@ -148,7 +148,7 @@ public class Terminal.TerminalView : Granite.Bin {
         );
     }
 
-    public Adw.TabPage add_new_tab (string? location, string program = "", int pos = -1) {
+    public Adw.TabPage add_new_tab (string? location, string program = "", int pos = -1, bool toolbox = false) {
         if (pos == -1) {
             pos = n_pages;
         }
@@ -175,12 +175,18 @@ public class Terminal.TerminalView : Granite.Bin {
 
         unowned var tab = tab_view.insert (scrolled, pos);
         tab.title = location != null ? Path.get_basename (location) : TerminalWidget.DEFAULT_LABEL;
+        if (toolbox) {
+            tab.title = _("Toolbox");
+            scrolled.add_css_class ("toolbox-terminal");
+            terminal_widget.mark_as_toolbox ();
+            tab.icon = terminal_widget.get_tab_icon ();
+        }
         terminal_widget.bind_property ("current-working-directory", tab, "tooltip");
         terminal_widget.tab = tab;
 
         terminal_widget.child_exited.connect (on_child_exited);
         terminal_widget.notify["tab-state"].connect (() => {
-            tab.icon = terminal_widget.tab_state.to_icon ();
+            tab.icon = terminal_widget.get_tab_icon ();
             tab.needs_attention = terminal_widget.tab_state == ATTENTION;
         });
 
@@ -198,10 +204,15 @@ public class Terminal.TerminalView : Granite.Bin {
         selected_page = tab;
 
         /* Set up the virtual terminal */
+        string[]? argv = null;
+        if (toolbox) {
+            argv = { "oculus-toolbox-enter" };
+        }
+
         if (location == "") {
-            terminal_widget.active_shell ();
+            terminal_widget.active_shell (GLib.Environment.get_current_dir (), argv);
         } else {
-            terminal_widget.active_shell (location);
+            terminal_widget.active_shell (location, argv);
         }
 
         if (program.length > 0) {

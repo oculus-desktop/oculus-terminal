@@ -36,6 +36,9 @@ namespace Terminal {
         private bool resized { get; set; }
         public TabState tab_state { get; set; default = NONE; }
 
+        // Terminal running inside the user's Toolbox container: tinted background, own tab icon
+        public bool is_toolbox { get; private set; default = false; }
+
         GLib.Pid child_pid;
         GLib.Pid fg_pid;
 
@@ -751,6 +754,21 @@ namespace Terminal {
             cwd_changed ();
         }
 
+        public void mark_as_toolbox () {
+            is_toolbox = true;
+            update_theme ();
+        }
+
+        // The icon for the tab: process state first, otherwise the Toolbox icon for Toolbox tabs
+        public GLib.Icon? get_tab_icon () {
+            var state_icon = tab_state.to_icon ();
+            if (state_icon == null && is_toolbox) {
+                return new GLib.ThemedIcon ("xsi-toolbox-symbolic");
+            }
+
+            return state_icon;
+        }
+
         private void update_theme () {
             var gtk_settings = Gtk.Settings.get_default ();
             var theme_palette = new Gdk.RGBA[Themes.PALETTE_SIZE];
@@ -769,6 +787,13 @@ namespace Terminal {
             }
 
             var background = theme_palette[Themes.PALETTE_SIZE - 3];
+            if (is_toolbox) {
+                // Blend a little purple into the theme background so Toolbox tabs are recognizable at a glance
+                const float TINT = 0.14f;
+                background.red = background.red * (1 - TINT) + 0.56f * TINT;
+                background.green = background.green * (1 - TINT) + 0.44f * TINT;
+                background.blue = background.blue * (1 - TINT) + 0.85f * TINT;
+            }
             var foreground = theme_palette[Themes.PALETTE_SIZE - 2];
             var cursor = theme_palette[Themes.PALETTE_SIZE - 1];
             var palette = theme_palette[0:16];
@@ -848,7 +873,8 @@ namespace Terminal {
             Posix.close (pid_fd);
         }
 
-        public void active_shell (string dir = GLib.Environment.get_current_dir ()) {
+        // argv overrides the user's shell, e.g. to start the Toolbox helper instead
+        public void active_shell (string dir = GLib.Environment.get_current_dir (), string[]? argv = null) {
             string shell = Application.settings.get_string ("shell");
             string?[] envv = null;
 
@@ -883,7 +909,7 @@ namespace Terminal {
             this.spawn_async (
                 Vte.PtyFlags.DEFAULT,
                 dir,
-                { shell },
+                argv ?? new string[] { shell },
                 envv,
                 SpawnFlags.SEARCH_PATH,
                 null,
