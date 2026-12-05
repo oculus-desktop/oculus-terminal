@@ -11,7 +11,7 @@ Categories=GNOME;GTK;System;TerminalEmulator;
 StartupNotify=true
 Keywords=command;prompt;cmd;commandline;run;
 X-GNOME-UsesNotifications=true
-Actions=NewWindow;NewRootWindow;
+Actions=NewWindow;NewRootWindow;NewToolboxWindow;
 
 [Desktop Action NewWindow]
 Name=New Window
@@ -22,3 +22,8 @@ Exec=io.elementary.terminal -n
 Name=New Root Tab
 Icon=dialog-password
 Exec=io.elementary.terminal -e "sudo -s"
+
+[Desktop Action NewToolboxWindow]
+Name=New Toolbox Window
+Icon=xsi-toolbox-symbolic
+Exec=io.elementary.terminal -n -e oculus-toolbox-enter

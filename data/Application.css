@@ -13,6 +13,11 @@
     background-color: #000;
 }
 
+/* Tabs running inside the user's Toolbox container */
+.toolbox-terminal {
+    border-top: 2px solid #8f70d9;
+}
+
 toolbarview revealer.top-bar {
     background: @bg_color;
 }

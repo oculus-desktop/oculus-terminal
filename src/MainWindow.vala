@@ -26,6 +26,7 @@ namespace Terminal {
         private const string ACTION_FULLSCREEN = "action-fullscreen";
         public const string ACTION_NEW_TAB = "action-term_widgetnew-tab";
         public const string ACTION_NEW_TAB_AT = "action-new-tab-at";
+        public const string ACTION_NEW_TOOLBOX_TAB = "action-new-toolbox-tab";
         public const string ACTION_TAB_ACTIVE_SHELL = "action-tab_active_shell";
         public const string ACTION_TAB_RELOAD = "action-tab_reload";
         public const string ACTION_RESTORE_CLOSED_TAB = "action-restore-closed-tab";
@@ -48,6 +49,7 @@ namespace Terminal {
             { ACTION_FULLSCREEN, action_fullscreen },
             { ACTION_NEW_TAB, action_new_tab },
             { ACTION_NEW_TAB_AT, action_new_tab_at, "s" },
+            { ACTION_NEW_TOOLBOX_TAB, action_new_toolbox_tab },
             { ACTION_TAB_RELOAD, action_tab_reload},
             { ACTION_TAB_ACTIVE_SHELL, action_tab_active_shell, "s" },
             { ACTION_RESTORE_CLOSED_TAB, action_restore_closed_tab, "s" },
@@ -75,6 +77,7 @@ namespace Terminal {
             action_accelerators[ACTION_CLOSE_TAB] = "<Control><Shift>w";
             action_accelerators[ACTION_FULLSCREEN] = "F11";
             action_accelerators[ACTION_NEW_TAB] = "<Control><Shift>t";
+            action_accelerators[ACTION_NEW_TOOLBOX_TAB] = "<Control><Alt><Shift>t";
             action_accelerators[ACTION_DUPLICATE_TAB] = "<Control><Shift>d";
             action_accelerators[ACTION_TAB_RELOAD] = "<Control><Shift>r";
             action_accelerators[ACTION_NEXT_TAB] = "<Control>Tab";
@@ -90,6 +93,12 @@ namespace Terminal {
             actions = new SimpleActionGroup ();
             actions.add_action_entries (ACTION_ENTRIES, this);
             insert_action_group ("win", actions);
+
+            // Toolbox tabs need the helper shipped with Oculus Desktop
+            var toolbox_action = actions.lookup_action (ACTION_NEW_TOOLBOX_TAB) as SimpleAction;
+            if (toolbox_action != null) {
+                toolbox_action.set_enabled (Environment.find_program_in_path ("oculus-toolbox-enter") != null);
+            }
             icon_name = "utilities-terminal";
 
             set_application (app);
@@ -130,7 +139,7 @@ namespace Terminal {
             };
 
             var new_tab_revealer = new Gtk.Revealer () {
-                child = new_tab_button,
+                child = create_new_tab_widget (new_tab_button),
                 transition_type = SLIDE_LEFT
             };
 
@@ -514,6 +523,32 @@ namespace Terminal {
             } else {
                 notebook.add_new_tab (Environment.get_home_dir ());
             }
+        }
+
+        private void action_new_toolbox_tab () {
+            notebook.add_new_tab (Environment.get_home_dir (), "", -1, true);
+        }
+
+        // The new tab button with a small drop-down offering "New Tab in Toolbox"
+        public static Gtk.Widget create_new_tab_widget (Gtk.Button new_tab_button) {
+            var menu = new Menu ();
+            menu.append (_("New Tab in Toolbox"), ACTION_PREFIX + ACTION_NEW_TOOLBOX_TAB);
+
+            var menu_button = new Gtk.MenuButton () {
+                icon_name = "pan-down-symbolic",
+                menu_model = menu,
+                tooltip_markup = Granite.markup_accel_tooltip ({"<Ctrl><Alt><Shift>t"}, _("New Tab in Toolbox")),
+                valign = CENTER,
+                has_frame = false
+            };
+
+            var box = new Gtk.Box (HORIZONTAL, 0) {
+                valign = CENTER
+            };
+            box.append (new_tab_button);
+            box.append (menu_button);
+
+            return box;
         }
 
         private void action_new_tab_at (GLib.SimpleAction action, GLib.Variant? param)
