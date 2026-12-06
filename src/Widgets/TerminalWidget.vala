@@ -322,9 +322,10 @@ namespace Terminal {
 
         private void click_pressed (Gtk.GestureClick gesture, int n_press, double x, double y) {
             var sequence = gesture.get_current_sequence ();
-            var event = gesture.get_last_event (sequence);
+            var event = gesture.get_last_event (sequence) ?? gesture.get_current_event ();
 
-            if (event.triggers_context_menu ()) {
+            // The event can be null, which crashed on click
+            if (event != null && event.triggers_context_menu ()) {
                 secondary_pressed (gesture, x, y);
                 return;
             }
