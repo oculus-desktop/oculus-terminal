@@ -804,7 +804,7 @@ namespace Terminal {
         public GLib.Icon? get_tab_icon () {
             var state_icon = tab_state.to_icon ();
             if (state_icon == null && is_toolbox) {
-                return new GLib.ThemedIcon ("xsi-toolbox-symbolic");
+                return new GLib.ThemedIcon ("package-x-generic-symbolic");
             }
 
             return state_icon;
