@@ -25,5 +25,5 @@ Exec=com.oculusdesktop.terminal -e "sudo -s"
 
 [Desktop Action NewToolboxWindow]
 Name=New Toolbox Window
-Icon=package-x-generic-symbolic
+Icon=oculus-toolbox-symbolic
 Exec=com.oculusdesktop.terminal -n -e oculus-toolbox-enter

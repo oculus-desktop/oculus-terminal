@@ -42,6 +42,11 @@ install_data(
     install_dir: datadir / meson.project_name()
 )
 
+install_data(
+    'icons' / 'oculus-toolbox-symbolic.svg',
+    install_dir: datadir / 'icons' / 'hicolor' / 'symbolic' / 'status'
+)
+
 terminal_gresource = gnome.compile_resources('gresource', meson.project_name() + '.gresource.xml')
 
 test_schemas = gnome.compile_schemas(depend_files: meson.project_name() + '.gschema.xml', build_by_default: false)
