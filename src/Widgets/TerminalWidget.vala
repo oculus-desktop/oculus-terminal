@@ -4,7 +4,7 @@
  */
 
 namespace Terminal {
-    public class TerminalWidget : Vte.Terminal {
+    public class TerminalWidget : GhosttyGtk.Terminal {
         public enum TabState {
             NONE,
             WORKING,
@@ -125,6 +125,8 @@ namespace Terminal {
         private bool last_key_was_return = true;
         private bool child_has_exited = false;
         private string? link_uri = null;
+        private Gtk.CssProvider? surround_provider = null;
+        private GLib.SimpleActionGroup term_actions;
 
         private Gtk.EventControllerScroll scroll_controller;
         private double scroll_delta = 0.0;
@@ -133,6 +135,8 @@ namespace Terminal {
         public signal void foreground_process_changed (string cmdline);
 
         construct {
+            add_css_class ("terminal-widget");
+            set_cursor_from_name ("text");
             pointer_autohide = true;
             terminal_id = "%i".printf (terminal_id_counter++);
             init_complete = false;
@@ -247,6 +251,7 @@ namespace Terminal {
 
             // Setup Actions
             var action_group = new GLib.SimpleActionGroup ();
+            term_actions = action_group;
             insert_action_group ("term", action_group);
 
             open_in_browser_action = new GLib.SimpleAction ("open-in-browser", null);
@@ -576,16 +581,51 @@ namespace Terminal {
             return context_menu_model;
         }
 
+        private Gtk.ScrolledWindow? find_scrolled_window (Gtk.Widget w) {
+            if (w is Gtk.ScrolledWindow) {
+                return (Gtk.ScrolledWindow) w;
+            }
+            for (var c = w.get_first_child (); c != null; c = c.get_next_sibling ()) {
+                var found = find_scrolled_window (c);
+                if (found != null) {
+                    return found;
+                }
+            }
+            return null;
+        }
+
         private void popup_context_menu (double x, double y) {
             var context_menu_model = construct_context_menu_model ();
 
             // NOTE For some reason using the built in context_menu and context_menu_model of vte-2.91-gtk4
             // does not work at the moment so create our own.
+            // Parent to the window rather than this widget: the popover is otherwise
+            // limited by this widget's tiny minimum height and shows a scrollbar.
+            var root_widget = (Gtk.Widget) get_root ();
+            Graphene.Point origin;
+            compute_point (root_widget, { (float) x, (float) y }, out origin);
             var new_context_menu = new Gtk.PopoverMenu.from_model (context_menu_model) {
                 has_arrow = false,
-                pointing_to = { (int)x, (int)y, 1, 1}
+                halign = START,
+                pointing_to = { (int) origin.x, (int) origin.y, 1, 1 }
             };
-            new_context_menu.set_parent (this);
+            new_context_menu.add_css_class ("terminal-context-menu");
+            // The popover is parented to the window, so give it the terminal actions explicitly
+            new_context_menu.insert_action_group ("term", term_actions);
+            new_context_menu.set_parent (root_widget);
+            new_context_menu.map.connect (() => {
+                Timeout.add (50, () => {
+                    var sw = find_scrolled_window (new_context_menu);
+                    if (sw != null) {
+                        int smin, snat;
+                        sw.child.measure (Gtk.Orientation.VERTICAL, -1, out smin, out snat, null, null);
+                        sw.min_content_height = snat;
+                        sw.queue_resize ();
+                    }
+                    new_context_menu.present ();
+                    return false;
+                });
+            });
             new_context_menu.closed.connect (() => new_context_menu.destroy ());
             new_context_menu.popup ();
         }
@@ -801,6 +841,26 @@ namespace Terminal {
             set_colors (foreground, background, palette);
             set_opacity (background.alpha);
             set_color_cursor (cursor);
+
+            // The widget does not paint under its CSS padding or behind the scrollbar,
+            // so paint the surrounding ScrolledWindow with the same color.
+            if (surround_provider == null) {
+                surround_provider = new Gtk.CssProvider ();
+                Gtk.StyleContext.add_provider_for_display (
+                    Gdk.Display.get_default (),
+                    surround_provider,
+                    Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 2
+                );
+            }
+            surround_provider.load_from_string (
+                ".terminal-bg-%s { background-color: %s; }".printf (terminal_id, background.to_string ())
+            );
+        }
+
+        ~TerminalWidget () {
+            if (surround_provider != null) {
+                Gtk.StyleContext.remove_provider_for_display (Gdk.Display.get_default (), surround_provider);
+            }
         }
 
         private void update_audible_bell () {
@@ -808,7 +868,7 @@ namespace Terminal {
         }
 
         private void update_cursor_shape () {
-            set_cursor_shape ((Vte.CursorShape) Application.settings.get_enum ("cursor-shape"));
+            set_cursor_shape ((GhosttyGtk.CursorShape) Application.settings.get_enum ("cursor-shape"));
         }
 
         void on_child_exited () {
@@ -879,7 +939,7 @@ namespace Terminal {
             string?[] envv = null;
 
             if (shell == "") {
-                shell = Vte.get_user_shell ();
+                shell = GhosttyGtk.get_user_shell ();
             }
 
             if (shell == "") {
@@ -907,7 +967,7 @@ namespace Terminal {
             /* We need opening uri to be available asap when constructing window with working directory
              * so remove idle loop, which appears not to be necessary any longer */
             this.spawn_async (
-                Vte.PtyFlags.DEFAULT,
+                GhosttyGtk.PtyFlags.DEFAULT,
                 dir,
                 argv ?? new string[] { shell },
                 envv,
@@ -961,7 +1021,7 @@ namespace Terminal {
         private void clickable (string[] str) {
             foreach (unowned string exp in str) {
                 try {
-                    var regex = new Vte.Regex.for_match (exp, -1, PCRE2.Flags.MULTILINE);
+                    var regex = new GhosttyGtk.Regex.for_match (exp, -1, 0);
                     int id = this.match_add_regex (regex, 0);
                     this.match_set_cursor_name (id, "pointer");
                 } catch (GLib.Error error) {
@@ -1097,7 +1157,7 @@ namespace Terminal {
              * character of the prompt being selected for some reason. We assume a nominal
              * maximum line length rather than determine the actual length.  */
             size_t len = 0;
-            return get_text_range_format (Vte.Format.TEXT, start_row, 0, output_end_row - 1, 1000, out len) + "\n";
+            return get_text_range_format (GhosttyGtk.Format.TEXT, start_row, 0, output_end_row - 1, 1000, out len) + "\n";
         }
 
         private void scroll_to_command (GLib.SimpleAction action, GLib.Variant? parameter) {

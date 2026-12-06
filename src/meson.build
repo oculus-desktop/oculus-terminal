@@ -5,8 +5,7 @@ terminal_deps = [
     gtk_dep,
     granite_dep,
     adwaita_dep,
-    pcre2_dep,
-    vte_dep,
+    ghostty_gtk_dep,
     posix_dep,
     linux_dep,
     m_dep

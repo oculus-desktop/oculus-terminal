@@ -82,7 +82,7 @@ public class Terminal.Widgets.SearchToolbar : Granite.Box {
                 cycle_button.sensitive = false;
             }
 
-            var term = (Vte.Terminal)(window.current_terminal);
+            var term = (GhosttyGtk.Terminal)(window.current_terminal);
             var search_term = search_entry.text;
             previous_search ();  /* Ensure that we still at the highlighted occurrence */
 
@@ -95,10 +95,10 @@ public class Terminal.Widgets.SearchToolbar : Granite.Box {
 
             try {
                 // FIXME Have a configuration menu or something.
-                /* NOTE Using a Vte.Regex and Vte.Terminal.search_set_regex leads to
-                 * a "PCRE2 not supported" error.
+                /* NOTE GhosttyGtk searches for a literal, case-insensitive needle, so pass the
+                 * text as typed (no regex escaping); the flags are accepted for VTE compatibility.
                  */
-                var regex = new Vte.Regex.for_search (GLib.Regex.escape_string (search_term), -1, PCRE2.Flags.CASELESS | PCRE2.Flags.MULTILINE);
+                var regex = new GhosttyGtk.Regex.for_search (search_term, -1, 0);
                 term.search_set_regex (regex, 0);
                 next_search (); /* Search immediately - not after ENTER pressed */
             } catch (Error er) {

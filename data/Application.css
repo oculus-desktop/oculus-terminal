@@ -22,7 +22,8 @@ toolbarview revealer.top-bar {
     background: @bg_color;
 }
 
-vte-terminal {
+/* The libghostty widget has its own CSS node, so style it through a class (was: vte-terminal) */
+.terminal-widget {
     padding: 0 9px;
 }
 
@@ -38,3 +39,9 @@ vte-terminal {
     -gtk-icon-source: -gtk-icontheme("check-active-symbolic");
 }
 
+
+/* Granite's large popover shadow makes GTK allocate more shadow margin than it measures,
+   which clipped the bottom of the context menu behind a scrollbar */
+popover.menu.terminal-context-menu > contents {
+    box-shadow: 0 0 0 1px var(--toplevel-border-color), 0 3px 4px rgba(0, 0, 0, 0.15);
+}

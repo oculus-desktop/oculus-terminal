@@ -23,8 +23,7 @@ gee_dep = dependency('gee-0.8')
 gtk_dep = dependency('gtk4', version: '>=4.1')
 granite_dep = dependency('granite-7', version: '>=7.7.0')
 adwaita_dep = dependency('libadwaita-1', version: '>=1.5')
-vte_dep = dependency('vte-2.91-gtk4', version: '>=0.76')
-pcre2_dep = dependency('libpcre2-8', version: '>=10.4') # Perl Regular Expression library
+ghostty_gtk_dep = dependency('ghostty-gtk-1', version: '>=0.1.0') # GTK4 terminal widget on libghostty-vt (Vte.Terminal API subset)
 posix_dep = valac.find_library('posix')
 linux_dep = valac.find_library('linux', required: false)
 m_dep = cc.find_library('m', required : false)
@@ -36,7 +35,6 @@ conf_data.set_quoted('GETTEXT_PACKAGE', meson.project_name())
 conf_data.set_quoted('LOCALEDIR', get_option('prefix') / get_option('localedir'))
 
 add_project_arguments(
-    '--vapidir', meson.current_source_dir() / 'vapi',
     '--enable-experimental',
     language: 'vala'
 )
@@ -51,7 +49,6 @@ endif
 
 add_project_arguments(
     '-DGETTEXT_PACKAGE="@0@"'.format(meson.project_name()),
-    '-DPCRE2_CODE_UNIT_WIDTH=0',
     language:'c'
 )
 

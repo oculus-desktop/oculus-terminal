@@ -172,6 +172,7 @@ public class Terminal.TerminalView : Granite.Bin {
             vadjustment = terminal_widget.vadjustment,
             child = terminal_widget
         };
+        scrolled.add_css_class ("terminal-bg-%s".printf (terminal_widget.terminal_id));
 
         unowned var tab = tab_view.insert (scrolled, pos);
         tab.title = location != null ? Path.get_basename (location) : TerminalWidget.DEFAULT_LABEL;
@@ -286,8 +287,8 @@ public class Terminal.TerminalView : Granite.Bin {
         return null;
     }
 
-    private void on_child_exited (Vte.Terminal vte_terminal, int status) requires (vte_terminal is TerminalWidget) {
-        unowned var terminal_widget = (TerminalWidget) vte_terminal;
+    private void on_child_exited (GhosttyGtk.Terminal ghostty_terminal, int status) requires (ghostty_terminal is TerminalWidget) {
+        unowned var terminal_widget = (TerminalWidget) ghostty_terminal;
 
         unowned var page = get_page (terminal_widget.terminal_id);
         if (page == null) {
