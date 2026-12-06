@@ -173,6 +173,11 @@ public class Terminal.TerminalView : Granite.Bin {
             child = terminal_widget
         };
         scrolled.add_css_class ("terminal-bg-%s".printf (terminal_widget.terminal_id));
+        // libghostty-gtk resets the terminal's own cursor to null whenever the pointer is not over a link,
+        // which falls back to the parent's cursor, so set the text cursor here (but not on the scrollbars).
+        scrolled.set_cursor_from_name ("text");
+        scrolled.get_vscrollbar ().set_cursor_from_name ("default");
+        scrolled.get_hscrollbar ().set_cursor_from_name ("default");
 
         unowned var tab = tab_view.insert (scrolled, pos);
         tab.title = location != null ? Path.get_basename (location) : TerminalWidget.DEFAULT_LABEL;
