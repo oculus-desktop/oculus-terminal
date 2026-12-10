@@ -938,6 +938,43 @@ namespace Terminal {
             Posix.close (pid_fd);
         }
 
+        /* The terminal decodes the child's output as UTF-8 whatever the locale says, so the child must
+         * encode as UTF-8 too. A session LANG without a codeset (e.g. "en_US") selects ISO-8859-1 in glibc,
+         * which makes programs such as flatpak print "?" for their progress-bar glyphs.
+         * Returns the entries to add to the child's environment (empty if the locale is already UTF-8). */
+        internal static string[] utf8_locale_env () {
+            string? name = null;
+            string? var_name = null;
+            foreach (unowned string candidate in new string[] { "LC_ALL", "LC_CTYPE", "LANG" }) {
+                var value = Environment.get_variable (candidate);
+                if (value != null && value != "") {
+                    name = value;
+                    var_name = candidate;
+                    break;
+                }
+            }
+
+            string utf8_name;
+            if (name == null || name == "C" || name == "POSIX") {
+                utf8_name = "C.UTF-8";
+            } else {
+                // language[_territory][.codeset][@modifier]
+                var at = name.index_of_char ('@');
+                var modifier = at >= 0 ? name.substring (at) : "";
+                var base_name = at >= 0 ? name.substring (0, at) : name;
+                var dot = base_name.index_of_char ('.');
+                var codeset = dot >= 0 ? base_name.substring (dot + 1) : "";
+                if (codeset.down ().replace ("-", "") == "utf8") {
+                    return {};
+                }
+
+                utf8_name = (dot >= 0 ? base_name.substring (0, dot) : base_name) + ".UTF-8" + modifier;
+            }
+
+            // LC_ALL overrides every other variable, so it is the one to fix when set
+            return { (var_name ?? "LC_CTYPE") + "=" + utf8_name };
+        }
+
         // argv overrides the user's shell, e.g. to start the Toolbox helper instead
         public void active_shell (string dir = GLib.Environment.get_current_dir (), string[]? argv = null) {
             string shell = Application.settings.get_string ("shell");
@@ -968,6 +1005,9 @@ namespace Terminal {
 
                 // TODO: support FISH, see https://github.com/fish-shell/fish-shell/issues/1382
             };
+            foreach (var entry in utf8_locale_env ()) {
+                envv += entry;
+            }
 
             /* We need opening uri to be available asap when constructing window with working directory
              * so remove idle loop, which appears not to be necessary any longer */

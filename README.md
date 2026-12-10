@@ -15,7 +15,7 @@ You'll need the following dependencies:
  * libadwaita-1-dev (>= 1.5.0)
  * libgranite-7-dev (>= 7.7.0)
  * libgtk-4-dev (>= 4.1.0)
- * libvte-2.91-gtk4-dev (>= 0.76.0)
+ * libghostty-gtk-devel (>= 0.1.0)
  * libxml2-utils
  * meson
  * valac (>= 0.56)
