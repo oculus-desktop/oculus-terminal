@@ -132,6 +132,10 @@ namespace Terminal {
         private double scroll_delta = 0.0;
 
         public signal void cwd_changed ();
+
+        /** Set while the tab runs a program for the Launcher bridge; `bridge_finished` reports how it ended. */
+        public string[]? bridge_argv = null;
+        public signal void bridge_finished (int status);
         public signal void foreground_process_changed (string cmdline);
 
         construct {

@@ -10,3 +10,17 @@ unsafe_paste_test = executable(
 )
 
 test('UnsafePaste Test', unsafe_paste_test)
+
+launcher_test = executable(
+    'LauncherTest',
+    'LauncherTest.vala',
+    meson.project_source_root() / 'src' / 'Launcher.vala',
+    meson.project_source_root() / 'src' / 'CallerInfo.vala',
+    dependencies: [
+        glib_dep,
+        gio_dep
+    ],
+    install: false
+)
+
+test('Launcher Test', launcher_test)

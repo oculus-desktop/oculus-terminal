@@ -9,6 +9,9 @@ public class Terminal.Application : Gtk.Application {
 
     private string commandline = "\0"; // used to temporary hold the argument to --commandline=
     private uint dbus_id = 0;
+    private uint launcher_id = 0;
+    private uint launcher_name_id = 0;
+    public Launcher? launcher { get; private set; }
 
     public static GLib.Settings saved_state;
     public static GLib.Settings settings;
@@ -153,6 +156,8 @@ public class Terminal.Application : Gtk.Application {
 
         var dbus = new DBus ();
         dbus_id = connection.register_object (object_path, dbus);
+
+        register_launcher (connection);
 
         dbus.attention_requested.connect ((id, message) => {
             TerminalWidget terminal = null;
@@ -432,7 +437,34 @@ public class Terminal.Application : Gtk.Application {
         return 0;
     }
 
+    /** The separate bus name that sandboxed apps may be granted instead of this application's own (see Launcher). */
+    private void register_launcher (DBusConnection connection) throws Error {
+        launcher = new Launcher (connection);
+        launcher_id = connection.register_object<Launcher> (Launcher.OBJECT_PATH, launcher);
+        launcher.open_tab = (app_id, argv, handle) => {
+            var window = (MainWindow?) active_window;
+            if (window == null) {
+                window = new MainWindow (this);
+            }
+
+            return window.add_bridge_tab (argv, (status) => launcher.finish (handle, status));
+        };
+
+        // Tests run next to a real Terminal and must not take its name
+        if (!is_testing) {
+            launcher_name_id = Bus.own_name_on_connection (connection, Launcher.BUS_NAME, BusNameOwnerFlags.NONE, null, null);
+        }
+    }
+
     protected override void dbus_unregister (DBusConnection connection, string path) {
+        if (launcher_name_id != 0) {
+            Bus.unown_name (launcher_name_id);
+        }
+
+        if (launcher_id != 0) {
+            connection.unregister_object (launcher_id);
+        }
+
         if (dbus_id != 0) {
             connection.unregister_object (dbus_id);
         }

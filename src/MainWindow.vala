@@ -315,6 +315,20 @@ namespace Terminal {
             return notebook.add_new_tab (location, command);
         }
 
+        /** Opens a tab running `argv` for the Launcher bridge; `finished` gets the exit status. */
+        public bool add_bridge_tab (string[] argv, owned Launcher.Finished finished) {
+            var page = notebook.add_new_tab (Environment.get_home_dir (), "", -1, false, argv);
+            var terminal_widget = get_term_widget (page);
+            if (terminal_widget == null) {
+                return false;
+            }
+
+            terminal_widget.bridge_finished.connect ((status) => finished (status));
+            notebook.selected_page = page;
+            present ();
+            return true;
+        }
+
         private bool key_pressed (uint keyval, uint keycode, Gdk.ModifierType modifiers) {
             switch (keyval) {
                 case Gdk.Key.Escape:

@@ -27,6 +27,13 @@ i18n.merge_file(
     install_dir: datadir / 'metainfo'
 )
 
+configure_file(
+    input: meson.project_name() + '.Launcher.service.in',
+    output: meson.project_name() + '.Launcher.service',
+    configuration: configuration_data({'bindir': get_option('prefix') / get_option('bindir')}),
+    install_dir: datadir / 'dbus-1' / 'services'
+)
+
 install_data(
     meson.project_name() + '.gschema.xml',
     install_dir: datadir / 'glib-2.0' / 'schemas'

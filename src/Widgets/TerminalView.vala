@@ -148,7 +148,7 @@ public class Terminal.TerminalView : Granite.Bin {
         );
     }
 
-    public Adw.TabPage add_new_tab (string? location, string program = "", int pos = -1, bool toolbox = false) {
+    public Adw.TabPage add_new_tab (string? location, string program = "", int pos = -1, bool toolbox = false, string[]? bridge_argv = null) {
         if (pos == -1) {
             pos = n_pages;
         }
@@ -213,6 +213,9 @@ public class Terminal.TerminalView : Granite.Bin {
         string[]? argv = null;
         if (toolbox) {
             argv = { "oculus-toolbox-enter" };
+        } else if (bridge_argv != null) {
+            argv = bridge_argv;
+            terminal_widget.bridge_argv = bridge_argv;
         }
 
         if (location == "") {
@@ -294,6 +297,21 @@ public class Terminal.TerminalView : Granite.Bin {
 
     private void on_child_exited (GhosttyGtk.Terminal ghostty_terminal, int status) requires (ghostty_terminal is TerminalWidget) {
         unowned var terminal_widget = (TerminalWidget) ghostty_terminal;
+
+        // A program started for the Launcher bridge ended: tell the caller, even if the tab is already gone
+        if (terminal_widget.bridge_argv != null) {
+            terminal_widget.bridge_argv = null;
+            terminal_widget.bridge_finished (terminal_widget.killed ? 143 : Launcher.decode_wait_status (status));
+
+            unowned var bridge_page = get_page (terminal_widget.terminal_id);
+            if (bridge_page == null || terminal_widget.killed) {
+                return;
+            }
+
+            // Keep the output visible, as for a program run from the command line
+            terminal_widget.active_shell (terminal_widget.current_working_directory);
+            return;
+        }
 
         unowned var page = get_page (terminal_widget.terminal_id);
         if (page == null) {
