@@ -39,6 +39,13 @@ Terminal implements process completion notifications. They are enabled for BASH 
 
 DISTRIBUTORS: depending on the policy of your distribution, either inform the user about this via the default mechanism for your distribution (for DIY distros like Arch), or add that line to `/etc/zshrc` automatically on installation (for preconfigured distros like Ubuntu).
 
+## Terminal Intent
+
+Terminal implements the freedesktop [Terminal Intent](https://specifications.freedesktop.org/terminal-intent/latest/)
+(`org.freedesktop.Terminal1.LaunchCommand`), so it can be the desktop's default terminal. Each call opens a window with
+a tab per command. A command runs directly, without a shell; its tab closes when it ends unless the caller asks for
+`keep-terminal-open`.
+
 ## Attention Requests
 
 Long-running interactive programs (for example AI agents) can ask the terminal to flag a tab when they need user input. The terminal marks the tab with an attention indicator and a `dialog-question-symbolic` icon, and posts a desktop notification if the window is not focused or the tab is not selected. The indicator clears automatically when the user focuses the tab.

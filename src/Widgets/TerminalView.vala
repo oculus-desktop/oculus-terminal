@@ -148,7 +148,15 @@ public class Terminal.TerminalView : Granite.Bin {
         );
     }
 
-    public Adw.TabPage add_new_tab (string? location, string program = "", int pos = -1, bool toolbox = false, string[]? bridge_argv = null) {
+    public Adw.TabPage add_new_tab (
+        string? location,
+        string program = "",
+        int pos = -1,
+        bool toolbox = false,
+        string[]? bridge_argv = null,
+        IntentCommand? intent_command = null,
+        bool keep_open = false
+    ) {
         if (pos == -1) {
             pos = n_pages;
         }
@@ -218,7 +226,10 @@ public class Terminal.TerminalView : Granite.Bin {
             terminal_widget.bridge_argv = bridge_argv;
         }
 
-        if (location == "") {
+        if (intent_command != null) {
+            terminal_widget.keep_open = keep_open;
+            terminal_widget.run_intent_command (intent_command);
+        } else if (location == "") {
             terminal_widget.active_shell (GLib.Environment.get_current_dir (), argv);
         } else {
             terminal_widget.active_shell (location, argv);
@@ -310,6 +321,23 @@ public class Terminal.TerminalView : Granite.Bin {
 
             // Keep the output visible, as for a program run from the command line
             terminal_widget.active_shell (terminal_widget.current_working_directory);
+            return;
+        }
+
+        // A Terminal Intent command ended
+        if (terminal_widget.command_argv != null) {
+            terminal_widget.command_argv = null;
+            unowned var command_page = get_page (terminal_widget.terminal_id);
+            if (command_page == null || terminal_widget.killed) {
+                return;
+            }
+
+            if (terminal_widget.keep_open) {
+                terminal_widget.active_shell (terminal_widget.command_directory);
+            } else {
+                tab_view.close_page (command_page);
+            }
+
             return;
         }
 

@@ -315,6 +315,15 @@ namespace Terminal {
             return notebook.add_new_tab (location, command);
         }
 
+        /** Opens a tab for one command of a Terminal Intent request. */
+        public void add_intent_tab (IntentCommand command, string? title, bool keep_open) {
+            var page = notebook.add_new_tab (command.working_directory, "", -1, false, null, command, keep_open);
+            if (title != null && command.argv.length > 0) {
+                page.title = title;
+                get_term_widget (page).program_string = "";
+            }
+        }
+
         /** Opens a tab running `argv` for the Launcher bridge; `finished` gets the exit status. */
         public bool add_bridge_tab (string[] argv, owned Launcher.Finished finished) {
             var page = notebook.add_new_tab (Environment.get_home_dir (), "", -1, false, argv);
@@ -792,6 +801,17 @@ namespace Terminal {
                 if (save_tabs && notebook.selected_page != null) {
                     focused_tab = notebook.tab_view.get_page_position (notebook.selected_page);
                 }
+            }
+
+            // A window that only ran commands for other apps must not replace the tabs the user left open
+            var only_commands = notebook.n_pages > 0;
+            for (int i = 0; i < notebook.n_pages; i++) {
+                var term = get_term_widget (notebook.tab_view.get_nth_page (i));
+                only_commands = only_commands && term != null && term.is_intent_command;
+            }
+
+            if (only_commands) {
+                return;
             }
 
             if (save_tabs) {

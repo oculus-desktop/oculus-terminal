@@ -24,3 +24,16 @@ launcher_test = executable(
 )
 
 test('Launcher Test', launcher_test)
+
+intent_test = executable(
+    'TerminalIntentTest',
+    'TerminalIntentTest.vala',
+    meson.project_source_root() / 'src' / 'TerminalIntent.vala',
+    dependencies: [
+        glib_dep,
+        gio_dep
+    ],
+    install: false
+)
+
+test('Terminal Intent Test', intent_test)

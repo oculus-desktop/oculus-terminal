@@ -75,6 +75,40 @@ PY
         sh -c "test \"\$1\" = --filesystem=host" sh --filesystem=host 2>&1)
     check "flatpak options are arguments, not options" "echo \"\$out\" | grep -q \"EXITED (.*, 0)\""
 
+    # 5. The grant reaches the launcher only: not the Terminal interfaces that run commands on the host, neither
+    #    through the launcher name nor through the unique name of whoever owns it
+    cat >"$shared/escape.py" <<PY
+import os
+from gi.repository import Gio, GLib
+bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+name = "com.oculusdesktop.terminal.Launcher"
+owner = bus.call_sync("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "GetNameOwner",
+                      GLib.Variant("(s)", (name,)), None, 0, 5000, None).unpack()[0]
+marker = os.environ["MARKER"]
+command = {"exec": GLib.Variant("aay", [b"/bin/sh\\0", b"-c\\0", ("echo x >" + marker).encode() + b"\\0"])}
+attempts = {
+    "Terminal1": ("org.freedesktop.Terminal1", "LaunchCommand",
+                  GLib.Variant("(aa{sv}aya{sv}a{sv})", ([command], b"\\0", {}, {}))),
+    "CommandLine": ("org.gtk.Application", "CommandLine",
+                    GLib.Variant("(oaaya{sv})", ("/x", [b"terminal\\0", b"-x\\0", b"touch\\0", marker.encode() + b"\\0"], {}))),
+}
+for dest in (name, owner):
+    for label, (interface, method, args) in attempts.items():
+        try:
+            bus.call_sync(dest, "/com/oculusdesktop/terminal", interface, method, args, None, 0, 5000, None)
+            print("REACHED", label, dest)
+        except GLib.Error as e:
+            print("REFUSED", label, dest, e.message)
+PY
+    rm -f "$XDG_RUNTIME_DIR/$SOCKET.escaped"
+    out=$(flatpak run --talk-name=com.oculusdesktop.terminal.Launcher --env=MARKER=$XDG_RUNTIME_DIR/$SOCKET.escaped \
+        --command=python3 $APP "$shared/escape.py" 2>&1)
+    sleep 2
+    check "granted app cannot reach the main interfaces" \
+        "[ \$(echo \"\$out\" | grep -c ^REFUSED) = 4 ] && [ ! -e \$XDG_RUNTIME_DIR/$SOCKET.escaped ]"
+    echo "$out" | cut -c1-160
+    rm -f "$XDG_RUNTIME_DIR/$SOCKET.escaped" "$shared/escape.py"
+
     kill $term_pid $mutter_pid $stub_pid 2>/dev/null
     rm -f "$shared/client.py" "$shared/proof"
     exit $fail

@@ -28,6 +28,13 @@ i18n.merge_file(
 )
 
 configure_file(
+    input: meson.project_name() + '.service.in',
+    output: meson.project_name() + '.service',
+    configuration: configuration_data({'bindir': get_option('prefix') / get_option('bindir')}),
+    install_dir: datadir / 'dbus-1' / 'services'
+)
+
+configure_file(
     input: meson.project_name() + '.Launcher.service.in',
     output: meson.project_name() + '.Launcher.service',
     configuration: configuration_data({'bindir': get_option('prefix') / get_option('bindir')}),

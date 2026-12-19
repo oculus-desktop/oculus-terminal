@@ -25,6 +25,7 @@ terminal_sources = [
     'DBus.vala',
     'Launcher.vala',
     'MainWindow.vala',
+    'TerminalIntent.vala',
     'Themes.vala',
     'Utils.vala',
     configure_file(

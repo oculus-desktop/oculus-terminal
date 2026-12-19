@@ -10,8 +10,10 @@ public class Terminal.Application : Gtk.Application {
     private string commandline = "\0"; // used to temporary hold the argument to --commandline=
     private uint dbus_id = 0;
     private uint launcher_id = 0;
+    private uint intent_id = 0;
     private uint launcher_name_id = 0;
     public Launcher? launcher { get; private set; }
+    private DBusConnection? launcher_connection;
 
     public static GLib.Settings saved_state;
     public static GLib.Settings settings;
@@ -157,7 +159,9 @@ public class Terminal.Application : Gtk.Application {
         var dbus = new DBus ();
         dbus_id = connection.register_object (object_path, dbus);
 
-        register_launcher (connection);
+        var intent = new Intent ();
+        intent.launch = open_intent_window;
+        intent_id = connection.register_object<Intent> (object_path, intent);
 
         dbus.attention_requested.connect ((id, message) => {
             TerminalWidget terminal = null;
@@ -315,6 +319,15 @@ public class Terminal.Application : Gtk.Application {
 
     protected override void startup () {
         base.startup ();
+        var session_bus = get_dbus_connection ();
+        if (session_bus != null) {
+            try {
+                register_launcher ();
+            } catch (Error e) {
+                warning ("The sandbox launcher is not available: %s", e.message);
+            }
+        }
+
         Granite.init ();
         Adw.init ();
 
@@ -339,19 +352,36 @@ public class Terminal.Application : Gtk.Application {
         var new_window_action = new SimpleAction ("new-window", null);
         new_window_action.activate.connect (() => {
             string dir = Environment.get_home_dir ();
-            if (active_window != null) {
-                dir = ((MainWindow)active_window).current_terminal.current_working_directory;
+            var current = (MainWindow?) active_window;
+            if (current != null && current.current_terminal != null) {
+                dir = current.current_terminal.current_working_directory;
             }
 
-            var new_window = new MainWindow (this);
-            new_window.present ();
-            new_window.set_size_request (
-                active_window.width_request,
-                active_window.height_request
-            );
-
-            new_window.add_tab_with_working_directory (dir);
+            open_window_with_command (dir, "");
         });
+
+        // The desktop file's actions: launchers call these by name for a D-Bus activatable app
+        var desktop_new_window = new SimpleAction ("NewWindow", null);
+        desktop_new_window.activate.connect (() => open_window_with_command (Environment.get_home_dir (), ""));
+        add_action (desktop_new_window);
+
+        var desktop_new_root = new SimpleAction ("NewRootWindow", null);
+        desktop_new_root.activate.connect (() => {
+            var window = (MainWindow?) active_window;
+            if (window == null) {
+                open_window_with_command (Environment.get_home_dir (), "sudo -s");
+            } else {
+                window.add_tab_with_working_directory (Environment.get_home_dir (), "sudo -s");
+                window.present ();
+            }
+        });
+        add_action (desktop_new_root);
+
+        var desktop_new_toolbox = new SimpleAction ("NewToolboxWindow", null);
+        desktop_new_toolbox.activate.connect (() => {
+            open_window_with_command (Environment.get_home_dir (), "oculus-toolbox-enter");
+        });
+        add_action (desktop_new_toolbox);
 
         var quit_action = new SimpleAction ("quit", null);
         quit_action.activate.connect (close);
@@ -361,6 +391,83 @@ public class Terminal.Application : Gtk.Application {
 
         set_accels_for_action ("app.new-window", { "<Control><Shift>N" });
         set_accels_for_action ("app.quit", { "<Control><Shift>Q" });
+    }
+
+    /** Launchers call Activate, not the command line, for a D-Bus activatable app. */
+    protected override void activate () {
+        var window = (MainWindow?) active_window;
+        if (window != null) {
+            window.present ();
+            return;
+        }
+
+        window = new MainWindow (this);
+        window.open_saved_tabs ();
+        if (window.notebook.n_pages == 0) {
+            window.add_tab_with_working_directory (Environment.get_home_dir (), "", true);
+        }
+
+        window.present ();
+        remember_window_geometry (window);
+    }
+
+    private void open_window_with_command (string directory, string command) {
+        var is_first_window = active_window == null;
+        var window = new_window_like_active ();
+        window.add_tab_with_working_directory (directory, command, true);
+        window.present ();
+        if (is_first_window) {
+            remember_window_geometry (window);
+        }
+    }
+
+    /** One window per LaunchCommand call, with a tab for each command. */
+    private void open_intent_window (IntentRequest request) {
+        var is_first_window = active_window == null;
+        var window = new_window_like_active ();
+        foreach (unowned var command in request.commands) {
+            window.add_intent_tab (command, request.title, request.keep_open);
+        }
+
+        // Every command can already be over by now, which closes the window
+        if (window.notebook.n_pages == 0) {
+            return;
+        }
+
+        if (request.startup_id != null) {
+            window.startup_id = request.startup_id;
+        }
+
+        window.present ();
+        if (is_first_window) {
+            remember_window_geometry (window);
+        }
+    }
+
+    private MainWindow new_window_like_active () {
+        unowned var current = active_window;
+        var window = new MainWindow (this);
+        if (current != null) {
+            window.set_size_request (current.width_request, current.height_request);
+        }
+
+        return window;
+    }
+
+    private void remember_window_geometry (MainWindow window) {
+        /*
+        * This is very finicky. Bind size after present else set_titlebar gives us bad sizes
+        * Set maximize after height/width else window is min size on unmaximize
+        * Bind maximize as SET else get get bad sizes
+        */
+        saved_state.bind ("window-height", window, "default-height", SettingsBindFlags.DEFAULT);
+        saved_state.bind ("window-width", window, "default-width", SettingsBindFlags.DEFAULT);
+
+        if (saved_state.get_boolean ("is-maximized")) {
+            window.maximize ();
+        }
+
+        saved_state.bind ("is-maximized", window, "maximized", SettingsBindFlags.SET);
     }
 
     protected override int command_line (ApplicationCommandLine command_line) {
@@ -419,28 +526,24 @@ public class Terminal.Application : Gtk.Application {
         }
 
         if (is_first_window) {
-            /*
-            * This is very finicky. Bind size after present else set_titlebar gives us bad sizes
-            * Set maximize after height/width else window is min size on unmaximize
-            * Bind maximize as SET else get get bad sizes
-            */
-            saved_state.bind ("window-height", window, "default-height", SettingsBindFlags.DEFAULT);
-            saved_state.bind ("window-width", window, "default-width", SettingsBindFlags.DEFAULT);
-
-            if (saved_state.get_boolean ("is-maximized")) {
-                window.maximize ();
-            }
-
-            saved_state.bind ("is-maximized", window, "maximized", SettingsBindFlags.SET);
+            remember_window_geometry (window);
         }
 
         return 0;
     }
 
-    /** The separate bus name that sandboxed apps may be granted instead of this application's own (see Launcher). */
-    private void register_launcher (DBusConnection connection) throws Error {
-        launcher = new Launcher (connection);
-        launcher_id = connection.register_object<Launcher> (Launcher.OBJECT_PATH, launcher);
+    /**
+     * The separate bus name that sandboxed apps may be granted instead of this application's own (see Launcher).
+     * It has a connection of its own: being allowed to talk to a name lets an app call every object on the connection
+     * that owns it, and this application's connection has interfaces that run any command on the host.
+     */
+    private void register_launcher () throws Error {
+        launcher_connection = new DBusConnection.for_address_sync (
+            BusType.SESSION.get_address_sync (),
+            DBusConnectionFlags.AUTHENTICATION_CLIENT | DBusConnectionFlags.MESSAGE_BUS_CONNECTION
+        );
+        launcher = new Launcher (launcher_connection);
+        launcher_id = launcher_connection.register_object<Launcher> (Launcher.OBJECT_PATH, launcher);
         launcher.open_tab = (app_id, argv, handle) => {
             var window = (MainWindow?) active_window;
             if (window == null) {
@@ -452,7 +555,9 @@ public class Terminal.Application : Gtk.Application {
 
         // Tests run next to a real Terminal and must not take its name
         if (!is_testing) {
-            launcher_name_id = Bus.own_name_on_connection (connection, Launcher.BUS_NAME, BusNameOwnerFlags.NONE, null, null);
+            launcher_name_id = Bus.own_name_on_connection (
+                launcher_connection, Launcher.BUS_NAME, BusNameOwnerFlags.NONE, null, null
+            );
         }
     }
 
@@ -462,7 +567,11 @@ public class Terminal.Application : Gtk.Application {
         }
 
         if (launcher_id != 0) {
-            connection.unregister_object (launcher_id);
+            launcher_connection.unregister_object (launcher_id);
+        }
+
+        if (intent_id != 0) {
+            connection.unregister_object (intent_id);
         }
 
         if (dbus_id != 0) {

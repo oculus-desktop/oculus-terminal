@@ -136,6 +136,13 @@ namespace Terminal {
         /** Set while the tab runs a program for the Launcher bridge; `bridge_finished` reports how it ended. */
         public string[]? bridge_argv = null;
         public signal void bridge_finished (int status);
+
+        /** Set while the tab runs a Terminal Intent command, directly rather than from a shell. */
+        public string[]? command_argv = null;
+        public string command_directory = "";
+        public bool keep_open = false;
+        /** Such a tab is not one to restore in a later session. */
+        public bool is_intent_command = false;
         public signal void foreground_process_changed (string cmdline);
 
         construct {
@@ -976,7 +983,43 @@ namespace Terminal {
         }
 
         // argv overrides the user's shell, e.g. to start the Toolbox helper instead
-        public void active_shell (string dir = GLib.Environment.get_current_dir (), string[]? argv = null) {
+        /** Runs `command` in a new tab; with no `argv` it is a shell session with the command's folder and environment. */
+        public void run_intent_command (Terminal.IntentCommand command) {
+            var directory = command.working_directory;
+            if (!FileUtils.test (directory, FileTest.IS_DIR)) {
+                // Never run a command somewhere other than where the caller asked
+                show_launch_error (_("Folder not found: %s").printf (directory.make_valid ()));
+                return;
+            }
+
+            command_directory = directory;
+            if (command.argv.length > 0) {
+                command_argv = command.argv;
+                is_intent_command = true;
+                active_shell (directory, command.argv, command.env);
+            } else {
+                active_shell (directory, null, command.env);
+            }
+        }
+
+        /** Prints `message` and leaves a shell in the tab. */
+        private void show_launch_error (string message) {
+            command_argv = null;
+            var shell = Application.settings.get_string ("shell");
+            if (shell == "") {
+                shell = GhosttyGtk.get_user_shell ();
+            }
+
+            active_shell (Environment.get_home_dir (), {
+                "/bin/sh", "-c", "printf '%s\\n\\n' \"$1\"; exec \"$2\"", "sh", message, shell
+            });
+        }
+
+        public void active_shell (
+            string dir = GLib.Environment.get_current_dir (),
+            string[]? argv = null,
+            string[]? extra_env = null
+        ) {
             string shell = Application.settings.get_string ("shell");
             string?[] envv = null;
 
@@ -1008,6 +1051,12 @@ namespace Terminal {
             foreach (var entry in utf8_locale_env ()) {
                 envv += entry;
             }
+            // Last, so that the caller's entries win
+            foreach (unowned var entry in extra_env) {
+                envv += entry;
+            }
+
+            child_has_exited = false;
 
             /* We need opening uri to be available asap when constructing window with working directory
              * so remove idle loop, which appears not to be necessary any longer */
@@ -1025,6 +1074,9 @@ namespace Terminal {
                         this.child_pid = pid;
                     } else {
                         warning (error.message);
+                        if (command_argv != null) {
+                            show_launch_error (error.message);
+                        }
                     }
                 }
             );
@@ -1060,7 +1112,8 @@ namespace Terminal {
         }
 
         public bool has_foreground_process () {
-            return try_get_foreground_pid (null);
+            // A command run without a shell is itself what must not be typed into or closed without asking
+            return (command_argv != null && !child_has_exited) || try_get_foreground_pid (null);
         }
 
         private void clickable (string[] str) {
