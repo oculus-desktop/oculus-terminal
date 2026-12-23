@@ -1231,6 +1231,32 @@ namespace Terminal {
             last_key_was_return = true;
         }
 
+        // What the Ask pane may read, only when the person asks it something: the selection, or the output of the last
+        // command (never the whole scrollback). Capped so that a huge build log cannot flood the model.
+        private const int ASK_MAX_CHARS = 8000;
+
+        public async string text_for_model (bool selection) {
+            string text = "";
+            if (selection) {
+                if (get_has_selection ()) {
+                    copy_primary ();
+                    try {
+                        text = (yield Gdk.Display.get_default ().get_primary_clipboard ().read_text_async (null)) ?? "";
+                    } catch (Error e) {
+                        warning ("Could not read the selection: %s", e.message);
+                    }
+                }
+            } else if (!resized) {
+                text = get_last_output ();
+            }
+
+            // The end of a long log is where the error is
+            if (text.length > ASK_MAX_CHARS) {
+                text = text.substring (text.length - ASK_MAX_CHARS);
+            }
+            return text;
+        }
+
         // This is only ever called privately with the default parameter at the moment
         private string get_last_output (bool include_command = true) {
             long output_end_col, output_end_row, start_row;
