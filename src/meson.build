@@ -6,6 +6,7 @@ terminal_deps = [
     granite_dep,
     adwaita_dep,
     marble_dep,
+    marble_core_dep,
     ghostty_gtk_dep,
     posix_dep,
     linux_dep,

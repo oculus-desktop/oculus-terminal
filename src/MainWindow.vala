@@ -146,6 +146,8 @@ namespace Terminal {
                 tooltip_markup = Granite.markup_accel_tooltip ({"<Ctrl><Alt>a"}, _("Ask about the output"))
             };
 
+            Marble.AiGate.get_default ().bind_property ("available", ask_button, "visible", SYNC_CREATE);
+
             var new_tab_button = new Gtk.Button.from_icon_name ("list-add-symbolic") {
                 valign = CENTER,
                 action_name = ACTION_PREFIX + ACTION_NEW_TAB,
@@ -633,11 +635,28 @@ namespace Terminal {
             };
 
             ask_panel.add_css_class ("ask-pane");
+
+            // With AI off nothing of the Ask pane may remain: no shortcut, no open pane
+            var gate = Marble.AiGate.get_default ();
+            gate.notify["available"].connect (apply_ai_availability);
+            apply_ai_availability ();
             return new Gtk.Revealer () {
                 child = ask_panel,
                 transition_type = SLIDE_LEFT,
                 width_request = 340
             };
+        }
+
+        private void apply_ai_availability () {
+            var available = Marble.AiGate.get_default ().available;
+            var action = actions.lookup_action (ACTION_ASK) as SimpleAction;
+            if (action == null) {
+                return;
+            }
+            action.set_enabled (available);
+            if (!available && action.state.get_boolean ()) {
+                action.change_state (new Variant.boolean (false));
+            }
         }
 
         private void action_ask () {
