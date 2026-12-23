@@ -617,6 +617,10 @@ namespace Terminal {
         private Gtk.Revealer create_ask_pane () {
             ask_panel = new Marble.AskPanel () {
                 hint = _("Ask about the output…"),
+                // The width belongs to the panel: a closed revealer still keeps its own width_request, and an expanding
+                // child would let the closed revealer take half of the window (an empty strip at the right edge)
+                width_request = 340,
+                hexpand = false,
                 read_only = true,
                 needs_context = true,
                 no_context_message = _("Select some text in the terminal first."),
@@ -643,7 +647,7 @@ namespace Terminal {
             return new Gtk.Revealer () {
                 child = ask_panel,
                 transition_type = SLIDE_LEFT,
-                width_request = 340
+                hexpand = false
             };
         }
 
