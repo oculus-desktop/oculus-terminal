@@ -25,6 +25,7 @@ granite_dep = dependency('granite-7', version: '>=7.7.0')
 adwaita_dep = dependency('libadwaita-1', version: '>=1.5')
 marble_dep = dependency('marble-7') # the Ask pane and the model service client (ADR 0041)
 marble_core_dep = dependency('marble-core-1')
+json_dep = dependency('json-glib-1.0') # Marble's tool API passes JSON arguments
 ghostty_gtk_dep = dependency('ghostty-gtk-1', version: '>=0.1.0') # GTK4 terminal widget on libghostty-vt (Vte.Terminal API subset)
 posix_dep = valac.find_library('posix')
 linux_dep = valac.find_library('linux', required: false)
@@ -60,3 +61,10 @@ subdir('data')
 subdir('src')
 
 gnome.post_install(glib_compile_schemas: true)
+
+# Every model action is a Marble tool (ADR 0041): Marble's lint finds app code that reacts to model output on its own.
+no_app_actions = find_program('check-no-app-actions', required: false)
+if no_app_actions.found()
+    test('no-app-actions', no_app_actions, args: [meson.project_source_root() / 'src'],
+        workdir: meson.project_source_root())
+endif

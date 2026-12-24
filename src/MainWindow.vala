@@ -4,6 +4,27 @@
  */
 
 namespace Terminal {
+    // What Terminal gives Marble's terminal pack (Marble.CleanTerminalProvider does the cleaning and the cut): the raw text of the
+    // last command's output and of the selection of the terminal that is in front. Read only: a command is never a tool, so a
+    // suggested command is for the person to read and copy.
+    public class AskTerminalSource : Marble.TerminalSource {
+        private unowned MainWindow window;
+
+        public AskTerminalSource (MainWindow window) {
+            this.window = window;
+        }
+
+        public override async string last_output () throws Error {
+            var term = window.current_terminal;
+            return term != null ? yield term.raw_text (false) : "";
+        }
+
+        public override async string selection () throws Error {
+            var term = window.current_terminal;
+            return term != null ? yield term.raw_text (true) : "";
+        }
+    }
+
     public class MainWindow : Adw.Window {
         private Adw.HeaderBar header;
         private Terminal.Widgets.SearchToolbar search_toolbar;
@@ -68,7 +89,7 @@ namespace Terminal {
 
         private Gtk.ToggleButton ask_button;
         private Gtk.Revealer ask_revealer;
-        private Marble.AskPanel ask_panel;
+        internal Marble.AskPanel ask_panel;
 
         private Adw.TabPage? tab_to_close = null;
         private TerminalWidget? term_to_close = null;
@@ -637,6 +658,18 @@ namespace Terminal {
                 }
                 term.text_for_model.begin (ask_panel.needs_selection, (obj, res) => done (term.text_for_model.end (res)));
             };
+
+            // The model reads the output through the terminal pack (logged, and the turn is marked as holding outside text). The
+            // pack has no tool that changes anything, so what the model says is only ever shown
+            var tools = new Marble.ToolRegistry ();
+            tools.provide ("terminal.read", new Marble.CleanTerminalProvider (new AskTerminalSource (this)));
+            try {
+                tools.add_pack (new Marble.CorePack ());
+                tools.add_pack (new Marble.TerminalPack ());
+            } catch (Error e) {
+                warning ("Ask tools: %s", e.message);
+            }
+            ask_panel.use_tools (tools, "com.oculusdesktop.terminal");
 
             ask_panel.add_css_class ("ask-pane");
 

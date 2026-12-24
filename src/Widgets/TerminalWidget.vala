@@ -1236,6 +1236,17 @@ namespace Terminal {
         private const int ASK_MAX_CHARS = 8000;
 
         public async string text_for_model (bool selection) {
+            var text = yield raw_text (selection);
+
+            // The end of a long log is where the error is
+            if (text.length > ASK_MAX_CHARS) {
+                text = text.substring (text.length - ASK_MAX_CHARS);
+            }
+            return text;
+        }
+
+        /** The last command and its output, or the selection, as the terminal has it (not cut). Read only. */
+        public async string raw_text (bool selection) {
             string text = "";
             if (selection) {
                 if (get_has_selection ()) {
@@ -1248,11 +1259,6 @@ namespace Terminal {
                 }
             } else if (!resized) {
                 text = get_last_output ();
-            }
-
-            // The end of a long log is where the error is
-            if (text.length > ASK_MAX_CHARS) {
-                text = text.substring (text.length - ASK_MAX_CHARS);
             }
             return text;
         }

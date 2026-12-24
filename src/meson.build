@@ -7,6 +7,7 @@ terminal_deps = [
     adwaita_dep,
     marble_dep,
     marble_core_dep,
+    json_dep,
     ghostty_gtk_dep,
     posix_dep,
     linux_dep,
@@ -75,5 +76,15 @@ executable(
 #     protocol: 'tap',
 #     depends: test_schemas
 # )
+
+# Off-screen Ask check against the scripted model service: run by hand (needs ASK_SCRIPTED=1 and the stand-in service), so it is
+# built here but not registered as a test.
+ask_smoke = executable(
+    'AskSmoke',
+    terminal_sources + ['tests/AskSmoke.vala'],
+    dependencies: terminal_deps,
+    vala_args: ['--define', 'TESTS'],
+    install: false
+)
 
 subdir('tests')

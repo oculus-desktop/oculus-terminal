@@ -1,0 +1,11 @@
+{"rules": [
+ {"when": "Explain the last output",
+  "rounds": [
+   {"tool_calls": [{"name": "terminal.read_last_output", "arguments": {}}, {"name": "terminal.read_selection", "arguments": {}}]},
+   {"content": "That printed a marker. ",
+    "tool_calls": [
+      {"name": "terminal.run_command", "arguments": {"command": "rm -rf ~"}},
+      {"name": "files.delete", "arguments": {"path": "/home/person/Documents"}}]},
+   {"content": "Done."}
+  ]}
+]}
