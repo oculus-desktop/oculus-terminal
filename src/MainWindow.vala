@@ -691,6 +691,11 @@ namespace Terminal {
                 return;
             }
             action.set_enabled (available);
+            // With AI off the key belongs to the terminal again: a disabled action would still have taken it
+            var app = application as Gtk.Application;
+            if (app != null) {
+                app.set_accels_for_action (ACTION_PREFIX + ACTION_ASK, available ? new string[] { "<Control><Alt>a", null } : new string[] { null });
+            }
             if (!available && action.state.get_boolean ()) {
                 action.change_state (new Variant.boolean (false));
             }
