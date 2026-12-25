@@ -162,7 +162,7 @@ namespace Terminal {
 
             ask_button = new Gtk.ToggleButton () {
                 action_name = ACTION_PREFIX + ACTION_ASK,
-                icon_name = "dialog-information-symbolic",
+                icon_name = "ai-ask-symbolic",
                 valign = CENTER,
                 tooltip_markup = Granite.markup_accel_tooltip ({"<Ctrl><Alt>a"}, _("Ask about the output"))
             };
