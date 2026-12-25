@@ -87,4 +87,22 @@ ask_smoke = executable(
     install: false
 )
 
+# The colour and settings widgets, built from the program's sources. Only for `meson test`
+appearance_test = executable(
+    'AppearanceTest',
+    terminal_sources + ['tests/AppearanceTest.vala'],
+    dependencies: terminal_deps,
+    vala_args: ['--define', 'TESTS'],
+    build_by_default: false
+)
+
+test('Appearance Test', appearance_test,
+    depends: test_schemas,
+    env: [
+        'GSETTINGS_SCHEMA_DIR=' + meson.project_build_root() / 'data',
+        'GSETTINGS_BACKEND=memory',
+        'LANGUAGE=C'
+    ]
+)
+
 subdir('tests')
