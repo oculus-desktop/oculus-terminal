@@ -314,7 +314,11 @@ namespace Terminal {
                     focus_timeout = Timeout.add (20, () => {
                         focus_timeout = 0;
                         save_opened_terminals (true, true);
-                        current_terminal.grab_focus ();
+                        // The window can be on its way out, with no tab left
+                        if (current_terminal != null) {
+                            current_terminal.grab_focus ();
+                        }
+
                         return Source.REMOVE;
                     });
                 }
@@ -515,7 +519,12 @@ namespace Terminal {
         }
 
         private void set_title_label () {
-            if (current_terminal.window_title != "") {
+            if (current_terminal == null) {
+                return;
+            }
+
+            // Null, not "", until a program names the window
+            if (current_terminal.window_title != null && current_terminal.window_title != "") {
                 title = current_terminal.window_title;
             } else if (current_terminal.current_working_directory != "") {
                 title = current_terminal.current_working_directory;
@@ -893,6 +902,11 @@ namespace Terminal {
         }
 
         private void on_terminal_cwd_changed () {
+            // A terminal reports a moment late, possibly after its window has closed: saving then would lose the tab list
+            if (current_terminal == null) {
+                return;
+            }
+
             check_for_tabs_with_same_name ();
             save_opened_terminals (true, false);
             set_title_label ();

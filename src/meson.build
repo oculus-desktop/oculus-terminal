@@ -105,4 +105,23 @@ test('Appearance Test', appearance_test,
     ]
 )
 
+# The application, windows and tabs on a private bus. Only for `meson test`
+window_test = executable(
+    'WindowTest',
+    terminal_sources + ['tests/WindowTest.vala'],
+    dependencies: terminal_deps,
+    vala_args: ['--define', 'TESTS'],
+    build_by_default: false
+)
+
+test('Window Test', window_test,
+    depends: test_schemas,
+    env: [
+        'GSETTINGS_SCHEMA_DIR=' + meson.project_build_root() / 'data',
+        'GSETTINGS_BACKEND=memory',
+        'LANGUAGE=C'
+    ],
+    timeout: 120
+)
+
 subdir('tests')

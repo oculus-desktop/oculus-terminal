@@ -638,7 +638,14 @@ namespace Terminal {
                     return false;
                 });
             });
-            new_context_menu.closed.connect (() => new_context_menu.destroy ());
+            // Take it off the window again, but not at once: the entry that was picked is still to run
+            new_context_menu.closed.connect (() => Idle.add (() => {
+                if (new_context_menu.get_parent () != null) {
+                    new_context_menu.unparent ();
+                }
+
+                return Source.REMOVE;
+            }));
             new_context_menu.popup ();
         }
 
@@ -702,7 +709,9 @@ namespace Terminal {
 
         private void feed_command (string command) {
             //Clear pending input
-            Posix.kill (child_pid, Posix.Signal.INT); //Equivalent to pressing Ctrl-C
+            if (child_pid > 0) {
+                Posix.kill (child_pid, Posix.Signal.INT); //Equivalent to pressing Ctrl-C
+            }
 
             //Wait for signal handler to finish before feeding in the command
             Timeout.add (10, ()=> {
@@ -718,7 +727,7 @@ namespace Terminal {
             }
 
             // Change to requested directory and clear screen to hide fed in data
-            var command = "cd '%s';clear\n".printf (path);
+            var command = "cd %s;clear\n".printf (Shell.quote (path));
             feed_command (command);
         }
 
@@ -730,7 +739,7 @@ namespace Terminal {
                 _("Reload"),
                 (confirmed) => {
                     if (confirmed ) {
-                        var command = "reset;cd '%s';clear\n".printf (old_loc);
+                        var command = "reset;cd %s;clear\n".printf (Shell.quote (old_loc));
                         feed_command (command);
                     }
                 }
@@ -910,6 +919,11 @@ namespace Terminal {
         // Terminate the shell process prior to closing the tab
         public void term_ps () {
             killed = true;
+
+            // Still starting: a pid of 0 would signal our own whole process group
+            if (this.child_pid <= 0) {
+                return;
+            }
 
 #if HAS_LINUX
             int pid_fd = Linux.syscall (SYS_PIDFD_OPEN, this.child_pid, 0);

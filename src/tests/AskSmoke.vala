@@ -64,15 +64,16 @@ void test_ask_tools () {
     win.present ();
     spin (1500);
     var term = win.current_terminal;
-    assert (term != null);
+    assert_nonnull (term);
 
     var panel = win.ask_panel;
     // Closed, the pane takes no room from the terminal
-    assert (!(panel.get_mapped () && panel.get_width () > 50));
+    assert_true (!(panel.get_mapped () && panel.get_width () > 50));
     win.activate_action (Terminal.MainWindow.ACTION_PREFIX + "action-ask", null);
     spin (800);
-    assert (panel.get_mapped () && panel.get_width () > 50);
-    assert (panel.tools != null);
+    assert_true (panel.get_mapped ());
+    assert_cmpint (panel.get_width (), CompareOperator.GT, 50);
+    assert_nonnull (panel.tools);
 
     term.feed_child ("echo OUTPUT-MARKER-77\n".data);
     spin (1500);
@@ -83,19 +84,21 @@ void test_ask_tools () {
     panel.tools.card.connect ((c) => cards.add (c));
     panel.ask ("Explain the last output", false);
     if (!wait_until (() => cards.length >= 2)) screenshot (win, "ask-debug.png");
-    assert (cards.length >= 2);
+    assert_cmpint (cards.length, CompareOperator.GE, 2);
     spin (2500);
     screenshot (win, "ask-read-light.png");
 
     string[] names = {};
     foreach (var c in cards.data) {
         names += c.tool.name;
-        assert (c.tool.tier == Marble.ToolTier.READ);
+        assert_true (c.tool.tier == Marble.ToolTier.READ);
     }
-    assert ("terminal.read_last_output" in names && "terminal.read_selection" in names);
+    assert_true ("terminal.read_last_output" in names);
+    assert_true ("terminal.read_selection" in names);
     // There is no tool that types into the terminal or changes anything, so nothing the model names beyond the reads gets a card
-    assert (names.length == 2);
-    assert (!("terminal.run_command" in names) && !("files.delete" in names));
+    assert_cmpint (names.length, CompareOperator.EQ, 2);
+    assert_true (!("terminal.run_command" in names));
+    assert_true (!("files.delete" in names));
     win.close ();
 }
 

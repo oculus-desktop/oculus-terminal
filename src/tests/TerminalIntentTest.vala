@@ -30,7 +30,7 @@ private bool rejects (HashTable<string, Variant>[] commands, string entry = "") 
     try {
         parse (commands, entry);
     } catch (DBusError e) {
-        assert (e is DBusError.INVALID_ARGS);
+        assert_true (e is DBusError.INVALID_ARGS);
         return true;
     }
 
@@ -54,11 +54,11 @@ private void main (string[] args) {
     Test.add_func ("/parse/nothing-is-a-shell-at-home", () => {
         try {
             foreach (var request in new Terminal.IntentRequest[] { parse ({}), parse ({ table () }) }) {
-                assert (request.commands.length == 1);
-                assert (request.commands[0].argv.length == 0);
-                assert (request.commands[0].working_directory == "/home/me");
-                assert (!request.keep_open);
-                assert (request.startup_id == null);
+                assert_cmpint (request.commands.length, CompareOperator.EQ, 1);
+                assert_cmpint (request.commands[0].argv.length, CompareOperator.EQ, 0);
+                assert_cmpstr (request.commands[0].working_directory, CompareOperator.EQ, "/home/me");
+                assert_false (request.keep_open);
+                assert_null (request.startup_id);
             }
         } catch (DBusError e) {
             error (e.message);
@@ -76,14 +76,14 @@ private void main (string[] args) {
             platform["activation-token"] = new Variant.string ("new");
 
             var request = parse ({ first, command ("working_directory", bytes ("/tmp")) }, "", options, platform);
-            assert (request.commands.length == 2);
-            assert (request.commands[0].argv.length == 3);
-            assert (request.commands[0].argv[2] == "two words");
-            assert (request.commands[0].env[0] == "A=b=c");
-            assert (request.commands[0].working_directory == "/home/me/src");
-            assert (request.commands[1].working_directory == "/tmp");
-            assert (request.keep_open);
-            assert (request.startup_id == "new");
+            assert_cmpint (request.commands.length, CompareOperator.EQ, 2);
+            assert_cmpint (request.commands[0].argv.length, CompareOperator.EQ, 3);
+            assert_cmpstr (request.commands[0].argv[2], CompareOperator.EQ, "two words");
+            assert_cmpstr (request.commands[0].env[0], CompareOperator.EQ, "A=b=c");
+            assert_cmpstr (request.commands[0].working_directory, CompareOperator.EQ, "/home/me/src");
+            assert_cmpstr (request.commands[1].working_directory, CompareOperator.EQ, "/tmp");
+            assert_true (request.keep_open);
+            assert_cmpstr (request.startup_id, CompareOperator.EQ, "new");
         } catch (DBusError e) {
             error (e.message);
         }
@@ -93,9 +93,9 @@ private void main (string[] args) {
         var path = desktop_entry ("[Desktop Entry]\nName=Editor\nPath=/opt/editor\nType=Application\n");
         try {
             var request = parse ({ table (), command ("working_directory", bytes ("/srv")) }, path);
-            assert (request.title == "Editor");
-            assert (request.commands[0].working_directory == "/opt/editor");
-            assert (request.commands[1].working_directory == "/srv");
+            assert_cmpstr (request.title, CompareOperator.EQ, "Editor");
+            assert_cmpstr (request.commands[0].working_directory, CompareOperator.EQ, "/opt/editor");
+            assert_cmpstr (request.commands[1].working_directory, CompareOperator.EQ, "/srv");
         } catch (DBusError e) {
             error (e.message);
         }
@@ -104,22 +104,22 @@ private void main (string[] args) {
     });
 
     Test.add_func ("/parse/invalid", () => {
-        assert (rejects ({ command ("env", new Variant.bytestring_array ({ "NOVALUE" })) }));
-        assert (rejects ({ command ("env", new Variant.bytestring_array ({ "=x" })) }));
-        assert (rejects ({ command ("exec", new Variant.string ("ls")) }));
-        assert (rejects ({ command ("working_directory", new Variant.string ("/")) }));
+        assert_true (rejects ({ command ("env", new Variant.bytestring_array ({ "NOVALUE" })) }));
+        assert_true (rejects ({ command ("env", new Variant.bytestring_array ({ "=x" })) }));
+        assert_true (rejects ({ command ("exec", new Variant.string ("ls")) }));
+        assert_true (rejects ({ command ("working_directory", new Variant.string ("/")) }));
         try {
             // "a", NUL, "b", NUL
             var embedded = Variant.parse (new VariantType ("ay"), "[0x61, 0x00, 0x62, 0x00]");
-            assert (rejects ({ command ("working_directory", embedded) }));
+            assert_true (rejects ({ command ("working_directory", embedded) }));
         } catch (VariantParseError e) {
             error (e.message);
         }
 
-        assert (rejects ({}, "relative.desktop"));
-        assert (rejects ({}, "/nonexistent.desktop"));
+        assert_true (rejects ({}, "relative.desktop"));
+        assert_true (rejects ({}, "/nonexistent.desktop"));
         var path = desktop_entry ("not a key file");
-        assert (rejects ({}, path));
+        assert_true (rejects ({}, path));
         FileUtils.unlink (path);
     });
 

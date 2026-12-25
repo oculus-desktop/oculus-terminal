@@ -37,3 +37,17 @@ intent_test = executable(
 )
 
 test('Terminal Intent Test', intent_test)
+
+utils_test = executable(
+    'UtilsTest',
+    'UtilsTest.vala',
+    meson.project_source_root() / 'src' / 'Utils.vala',
+    dependencies: [
+        glib_dep,
+        gio_dep,
+        posix_dep
+    ],
+    install: false
+)
+
+test('Utils Test', utils_test)

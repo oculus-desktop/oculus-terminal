@@ -105,6 +105,10 @@ public class Terminal.Application : Gtk.Application {
 
                 if (args[i].length != 2) {
                     args[i] = args[i].replace ("x", "");
+                    if (args[i + 1] == null) {
+                        continue; // Nothing to run: the other letters still count
+                    }
+
                     commandline = args[++i];
                 }
 
@@ -582,7 +586,8 @@ public class Terminal.Application : Gtk.Application {
     }
 
     public void close () {
-        foreach (var window in get_windows ()) {
+        // Closing a window takes it off the application's list, so walk a copy
+        foreach (var window in get_windows ().copy ()) {
             window.close (); // if all windows is closed, the main loop will stop automatically.
         }
     }

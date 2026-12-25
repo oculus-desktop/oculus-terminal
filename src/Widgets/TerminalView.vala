@@ -209,7 +209,8 @@ public class Terminal.TerminalView : Granite.Bin {
         terminal_widget.set_font (term_font);
 
         var current_terminal = get_term_widget (tab_view.selected_page);
-        if (current_terminal != null) {
+        // The first page of a window is selected as soon as it is inserted: it has no other terminal to copy
+        if (current_terminal != null && current_terminal != terminal_widget) {
             terminal_widget.font_scale = current_terminal.font_scale;
         } else {
             terminal_widget.font_scale = Terminal.Application.saved_state.get_double ("zoom");
