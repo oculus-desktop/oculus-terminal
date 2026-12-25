@@ -835,7 +835,9 @@ namespace Terminal {
                 unfullscreen_button.visible = false;
                 unfullscreen ();
             } else {
-                header.decoration_layout = "close:";
+                // Only close in fullscreen, on the side the person keeps it
+                var layout = Gtk.Settings.get_default ().gtk_decoration_layout ?? "";
+                header.decoration_layout = "close" in layout.substring (layout.index_of_char (':') + 1) && ":" in layout ? ":close" : "close:";
                 unfullscreen_button.visible = true;
                 fullscreen ();
             }
