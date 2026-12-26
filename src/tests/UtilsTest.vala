@@ -7,6 +7,21 @@
 
 string tmp;
 
+// The fixture of the cases that need files: a folder of its own
+string work;
+
+void work_up () {
+    try {
+        work = DirUtils.make_tmp ("utils-work-XXXXXX");
+    } catch (FileError e) {
+        error (e.message);
+    }
+}
+
+void work_down () {
+    Posix.system ("rm -rf " + Shell.quote (work));
+}
+
 void test_sanitize_path () {
     var home = Environment.get_home_dir ();
     assert_cmpstr (Terminal.Utils.sanitize_path ("~/a", "/srv/here"), CompareOperator.EQ, "file://" + home + "/a");
@@ -30,7 +45,7 @@ void test_parent_path () {
 
 // Only an existing local file or folder can be opened in a tab, and a file means its folder
 void test_local_uri () {
-    var file = Path.build_filename (tmp, "note.txt");
+    var file = Path.build_filename (work, "note.txt");
     try {
         FileUtils.set_contents (file, "x");
     } catch (FileError e) {
@@ -38,13 +53,13 @@ void test_local_uri () {
     }
 
     string path;
-    assert_true (Terminal.Utils.valid_local_uri (tmp, out path));
+    assert_true (Terminal.Utils.valid_local_uri (work, out path));
     // A bare path comes back with its first slash doubled, which names the same folder
-    assert_cmpstr (path, CompareOperator.EQ, "/" + tmp);
+    assert_cmpstr (path, CompareOperator.EQ, "/" + work);
     assert_true (Terminal.Utils.valid_local_uri ("file://" + file, out path));
-    assert_cmpstr (path, CompareOperator.EQ, tmp);
+    assert_cmpstr (path, CompareOperator.EQ, work);
     assert_false (Terminal.Utils.valid_local_uri ("https://example.com/", out path));
-    assert_false (Terminal.Utils.valid_local_uri (tmp + "/missing", out path));
+    assert_false (Terminal.Utils.valid_local_uri (work + "/missing", out path));
     assert_false (Terminal.Utils.valid_local_uri ("file:///a b\x01%zz", out path));
 }
 
@@ -54,10 +69,10 @@ void test_default_app () {
     var app = Terminal.Utils.get_default_app_for_uri ("x-termtest://somewhere");
     assert_cmpstr (app.get_id (), CompareOperator.EQ, "opener.desktop");
     // By the name of the file
-    app = Terminal.Utils.get_default_app_for_uri (Path.build_filename (tmp, "readme.txt"));
+    app = Terminal.Utils.get_default_app_for_uri (Path.build_filename (work, "readme.txt"));
     assert_cmpstr (app.get_id (), CompareOperator.EQ, "opener.desktop");
     // By looking at what is there, when the name says nothing
-    var dir = Path.build_filename (tmp, "folder");
+    var dir = Path.build_filename (work, "folder");
     DirUtils.create (dir, 0700);
     app = Terminal.Utils.get_default_app_for_uri (dir);
     assert_cmpstr (app.get_id (), CompareOperator.EQ, "opener.desktop");
@@ -87,8 +102,10 @@ public int main (string[] args) {
     Test.init (ref args);
     Test.add_func ("/utils/sanitize-path", test_sanitize_path);
     Test.add_func ("/utils/parent-path", test_parent_path);
-    Test.add_func ("/utils/local-uri", test_local_uri);
-    Test.add_func ("/utils/default-app", test_default_app);
+    var files = new TestSuite ("files");
+    files.add (new TestCase ("local-uri", work_up, test_local_uri, work_down));
+    files.add (new TestCase ("default-app", work_up, test_default_app, work_down));
+    TestSuite.get_root ().add_suite ((owned) files);
     var result = Test.run ();
     Posix.system ("rm -rf " + Shell.quote (tmp));
     return result;

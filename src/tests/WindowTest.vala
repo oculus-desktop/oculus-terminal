@@ -319,7 +319,6 @@ void command_line (string options, string cwd) {
 }
 
 void test_command_line () {
-    reset ();
     var work = folder ("remote");
     state ().set_strv ("tabs", { folder ("saved-a"), folder ("saved-b") });
     state ().set_int ("focused-tab", 1);
@@ -352,11 +351,9 @@ void test_command_line () {
 
     command_line ("{'new-window': <true>}", work);
     assert_cmpuint (windows (), CompareOperator.EQ, 2);
-    close_all ();
 }
 
 void test_activate_and_actions () {
-    reset ();
     state ().set_boolean ("is-maximized", true);
     app.activate ();
     var window = (Terminal.MainWindow) app.active_window;
@@ -387,7 +384,6 @@ void test_activate_and_actions () {
 }
 
 void test_tabs () {
-    reset ();
     var one = folder ("tabs/one");
     var two = folder ("tabs/two");
     var window = new_window (one);
@@ -505,11 +501,9 @@ void test_tabs () {
     view.tab_view.setup_menu (null);
     term_at (window, 0).feed_child ("\x04".data);
     wait_for (() => windows () == before - 1, "the window to close with its shell");
-    close_all ();
 }
 
 void test_tab_names () {
-    reset ();
     var window = new_window (folder ("x/deep/same"));
     window.add_tab_with_working_directory (folder ("y/deep/same"), "", true);
     window.add_tab_with_working_directory (folder ("z/other"), "", true);
@@ -528,11 +522,9 @@ void test_tab_names () {
     // A title set by a program in the terminal wins
     term_at (window, 2).feed_child ("osc\n".data);
     wait_for (() => window.title == "Named by the program", "the program's title");
-    close_all ();
 }
 
 void test_saved_tabs () {
-    reset ();
     app.is_testing = false;
     var one = folder ("keep/one");
     var two = folder ("keep/two");
@@ -577,11 +569,9 @@ void test_saved_tabs () {
     var other = new Terminal.MainWindow (app);
     other.open_saved_tabs ();
     assert_cmpint (other.notebook.n_pages, CompareOperator.EQ, 0);
-    close_all ();
 }
 
 void test_commands_fed_to_the_shell () {
-    reset ();
     var window = new_window (folder ("feed"));
     var term = window.current_terminal;
 
@@ -626,7 +616,6 @@ void test_commands_fed_to_the_shell () {
     Signal.emit_by_name (drop, "drop", value, 0.0, 0.0, out taken);
     term.feed_child ("\n".data);
     wait_for (() => count (shell_log, "just words") == 1, "the dropped text");
-    close_all ();
 }
 
 void respond (Type type, Gtk.ResponseType response) {
@@ -636,7 +625,6 @@ void respond (Type type, Gtk.ResponseType response) {
 }
 
 void test_paste () {
-    reset ();
     var window = new_window (folder ("paste"));
     var term = window.current_terminal;
     var clipboard = Gdk.Display.get_default ().get_clipboard ();
@@ -667,7 +655,6 @@ void test_paste () {
     term.activate_action ("term.paste", null);
     wait_for (() => count (shell_log, "sudo trusted") == 1, "the unchecked paste");
     assert_null (toplevel_of (typeof (Terminal.UnsafePasteDialog)));
-    close_all ();
 }
 
 async string[] ask_source (Terminal.AskTerminalSource source) throws Error {
@@ -677,7 +664,6 @@ async string[] ask_source (Terminal.AskTerminalSource source) throws Error {
 }
 
 void test_output_and_copy () {
-    reset ();
     var window = new_window (folder ("output"));
     var term = window.current_terminal;
     var clipboard = Gdk.Display.get_default ().get_clipboard ();
@@ -736,7 +722,6 @@ void test_output_and_copy () {
     assert_false (press (term, Gdk.Key.Up, Gdk.ModifierType.ALT_MASK));
     term.activate_action ("term.scroll-to-command", null);
     assert_true (press (term, Gdk.Key.Up, Gdk.ModifierType.ALT_MASK));
-    close_all ();
 }
 
 Gtk.PopoverMenu? context_menu (Gtk.Widget window) {
@@ -750,7 +735,6 @@ Gtk.PopoverMenu? context_menu (Gtk.Widget window) {
 }
 
 void test_context_menu () {
-    reset ();
     var window = new_window (folder ("menu"));
     var term = window.current_terminal;
     wait_for (() => term.current_working_directory != "" || term.get_shell_location () != "", "the folder");
@@ -773,11 +757,9 @@ void test_context_menu () {
     wait_for (() => context_menu (window) != null, "the menu on a long press");
     context_menu (window).popdown ();
     wait_for (() => find_all (window, typeof (Gtk.PopoverMenu)).length == menus_before, "the menu to be taken away");
-    close_all ();
 }
 
 void test_zoom () {
-    reset ();
     state ().set_double ("zoom", 2.0);
     // As outside the tests, where opening a tab also saves
     app.is_testing = false;
@@ -835,11 +817,9 @@ void test_zoom () {
     popover.show_theme_editor ();
     wait_for (() => toplevel_of (typeof (Terminal.Dialogs.ColorPreferences)) != null, "the colour editor");
     toplevel_of (typeof (Terminal.Dialogs.ColorPreferences)).destroy ();
-    close_all ();
 }
 
 void test_settings_reach_terminals () {
-    reset ();
     var window = new_window (folder ("prefs"));
     var term = window.current_terminal;
     var gtk = Gtk.Settings.get_default ();
@@ -860,11 +840,9 @@ void test_settings_reach_terminals () {
     var width = term.get_char_width ();
     settings ().set_string ("font", "Monospace 27");
     wait_for (() => term.get_char_width () > width, "bigger letters");
-    close_all ();
 }
 
 void test_search_and_fullscreen () {
-    reset ();
     var window = new_window (folder ("find"));
     var term = window.current_terminal;
     term.feed_child ("needle one\nneedle two\n".data);
@@ -925,11 +903,9 @@ void test_search_and_fullscreen () {
     var ask = window.get_simple_action ("action-ask");
     assert_true (ask.enabled == Marble.AiGate.get_default ().available);
     assert_cmpint (app.get_accels_for_action ("win.action-ask").length, CompareOperator.EQ, ask.enabled ? 1 : 0);
-    close_all ();
 }
 
 void test_running_process () {
-    reset ();
     settings ().set_string ("shell", "/bin/sh");
     var window = new_window (folder ("busy"));
     var term = window.current_terminal;
@@ -974,7 +950,6 @@ void test_running_process () {
 }
 
 void test_shell_notifications () {
-    reset ();
     var window = new_window (folder ("notify/one"));
     window.add_tab_with_working_directory (folder ("notify/two"), "", true);
     settle (window);
@@ -1017,7 +992,6 @@ void test_shell_notifications () {
     call_app (iface, "ProcessFinished", new Variant ("(ssi)", "none", "make", 0));
     call_app (iface, "RequestAttention", new Variant ("(ss)", "none", ""));
     spin (400);
-    close_all ();
 }
 
 // Runs a Terminal Intent the way a launcher does, over the bus
@@ -1032,7 +1006,6 @@ void launch (string commands, string entry, string options) {
 }
 
 void test_intents () {
-    reset ();
     var work = folder ("intent");
     var entry = Path.build_filename (work, "tool.desktop");
     try {
@@ -1077,11 +1050,9 @@ void test_intents () {
     window = (Terminal.MainWindow) app.active_window;
     wait_for (() => "Folder not found: /no/such/folder" in screen (window.current_terminal), "the message");
     assert_false (FileUtils.test (marker, FileTest.EXISTS));
-    close_all ();
 }
 
 void test_sandbox_bridge () {
-    reset ();
     var window = new_window (folder ("bridge"));
     var status = -1;
     assert_true (window.add_bridge_tab ({ "/bin/sh", "-c", "exit 7" }, (s) => status = s));
@@ -1107,7 +1078,6 @@ void test_sandbox_bridge () {
     } catch (Error e) {
         assert_true ("Only Flatpak apps" in e.message);
     }
-    close_all ();
 }
 
 int count_lines (string path) {
@@ -1115,7 +1085,6 @@ int count_lines (string path) {
 }
 
 void test_drops_on_tabs () {
-    reset ();
     var work = folder ("drops");
     var file = Path.build_filename (work, "file");
     try {
@@ -1153,7 +1122,6 @@ void test_drops_on_tabs () {
     value.set_string ("https://example.com/");
     Signal.emit_by_name (view.tab_bar, "extra-drag-drop", view.selected_page, value, out taken);
     assert_false (taken);
-    close_all ();
 }
 
 void write_script (string name, string body) throws Error {
@@ -1198,6 +1166,14 @@ done
                             "[Desktop Entry]\nType=Application\nName=Opener\nExec=opener %U\nMimeType=inode/directory;\n");
     FileUtils.set_contents (Path.build_filename (apps, "mimeapps.list"),
                             "[Default Applications]\ninode/directory=opener.desktop\n");
+}
+
+// Every case starts from default settings and empty logs, and closes what it opened
+void add_case (string path, owned TestFixtureFunc test) {
+    var slash = path.last_index_of ("/");
+    var suite = new TestSuite (path.substring (1, slash - 1));
+    suite.add (new TestCase (path.substring (slash + 1), reset, (owned) test, close_all));
+    TestSuite.get_root ().add_suite ((owned) suite);
 }
 
 public int main (string[] args) {
@@ -1245,24 +1221,24 @@ public int main (string[] args) {
     Log.set_always_fatal (LogLevelFlags.LEVEL_ERROR | LogLevelFlags.LEVEL_CRITICAL);
 
     Test.add_func ("/application/local-command-line", test_local_command_line);
-    Test.add_func ("/application/command-line", test_command_line);
-    Test.add_func ("/application/activate-and-actions", test_activate_and_actions);
+    add_case ("/application/command-line", test_command_line);
+    add_case ("/application/activate-and-actions", test_activate_and_actions);
     Test.add_func ("/terminal/utf8-locale", test_utf8_locale);
-    Test.add_func ("/window/tabs", test_tabs);
-    Test.add_func ("/window/tab-names", test_tab_names);
-    Test.add_func ("/window/saved-tabs", test_saved_tabs);
-    Test.add_func ("/terminal/commands", test_commands_fed_to_the_shell);
-    Test.add_func ("/terminal/paste", test_paste);
-    Test.add_func ("/terminal/output-and-copy", test_output_and_copy);
-    Test.add_func ("/terminal/context-menu", test_context_menu);
-    Test.add_func ("/terminal/zoom", test_zoom);
-    Test.add_func ("/terminal/settings", test_settings_reach_terminals);
-    Test.add_func ("/window/search-and-fullscreen", test_search_and_fullscreen);
-    Test.add_func ("/terminal/running-process", test_running_process);
-    Test.add_func ("/application/shell-notifications", test_shell_notifications);
-    Test.add_func ("/application/intents", test_intents);
-    Test.add_func ("/application/sandbox-bridge", test_sandbox_bridge);
-    Test.add_func ("/window/drops-on-tabs", test_drops_on_tabs);
+    add_case ("/window/tabs", test_tabs);
+    add_case ("/window/tab-names", test_tab_names);
+    add_case ("/window/saved-tabs", test_saved_tabs);
+    add_case ("/terminal/commands", test_commands_fed_to_the_shell);
+    add_case ("/terminal/paste", test_paste);
+    add_case ("/terminal/output-and-copy", test_output_and_copy);
+    add_case ("/terminal/context-menu", test_context_menu);
+    add_case ("/terminal/zoom", test_zoom);
+    add_case ("/terminal/settings", test_settings_reach_terminals);
+    add_case ("/window/search-and-fullscreen", test_search_and_fullscreen);
+    add_case ("/terminal/running-process", test_running_process);
+    add_case ("/application/shell-notifications", test_shell_notifications);
+    add_case ("/application/intents", test_intents);
+    add_case ("/application/sandbox-bridge", test_sandbox_bridge);
+    add_case ("/window/drops-on-tabs", test_drops_on_tabs);
     var result = Test.run ();
 
     Posix.system ("rm -rf " + Shell.quote (tmp));

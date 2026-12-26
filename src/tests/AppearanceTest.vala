@@ -36,7 +36,6 @@ void reset () {
 }
 
 void test_palettes () {
-    reset ();
     var dark = Terminal.Themes.get_rgba_palette (Terminal.Themes.DARK);
     var light = Terminal.Themes.get_rgba_palette (Terminal.Themes.LIGHT);
     assert_cmpint (dark.length, CompareOperator.EQ, Terminal.Themes.PALETTE_SIZE);
@@ -51,7 +50,6 @@ void test_palettes () {
 
 // A colour that can't be read is replaced by the built-in one, and the setting is repaired
 void test_broken_palette () {
-    reset ();
     var colors = settings ().get_string ("palette").split (":");
     colors[1] = "nonsense";
     settings ().set_string ("palette", string.joinv (":", colors));
@@ -64,7 +62,6 @@ void test_broken_palette () {
 }
 
 void test_theme_sets_style () {
-    reset ();
     // As the application does at startup, to start listening
     new Terminal.Themes ();
     // GSettings only reports changes to keys that have been read
@@ -113,7 +110,6 @@ string contrast (Gtk.Widget dialog) {
 }
 
 void test_color_preferences () {
-    reset ();
     var dialog = new Terminal.Dialogs.ColorPreferences (null);
     dialog.present ();
     assert_cmpstr (settings ().get_string ("theme"), CompareOperator.EQ, Terminal.Themes.CUSTOM);
@@ -151,7 +147,6 @@ void test_color_preferences () {
 }
 
 void test_settings_popover () {
-    reset ();
     var popover = new Terminal.SettingsPopover ();
     var editor_requests = 0;
     popover.show_theme_editor.connect (() => editor_requests++);
@@ -203,10 +198,13 @@ public static int main (string[] args) {
     Granite.init ();
     Terminal.Application.settings = new GLib.Settings ("io.elementary.terminal.settings");
 
-    Test.add_func ("/themes/palettes", test_palettes);
-    Test.add_func ("/themes/broken-palette", test_broken_palette);
-    Test.add_func ("/themes/style", test_theme_sets_style);
-    Test.add_func ("/color-preferences", test_color_preferences);
-    Test.add_func ("/settings-popover", test_settings_popover);
+    // Every case starts from, and leaves, the default settings
+    var suite = new TestSuite ("appearance");
+    suite.add (new TestCase ("palettes", reset, test_palettes, reset));
+    suite.add (new TestCase ("broken-palette", reset, test_broken_palette, reset));
+    suite.add (new TestCase ("style", reset, test_theme_sets_style, reset));
+    suite.add (new TestCase ("color-preferences", reset, test_color_preferences, reset));
+    suite.add (new TestCase ("settings-popover", reset, test_settings_popover, reset));
+    TestSuite.get_root ().add_suite ((owned) suite);
     return Test.run ();
 }

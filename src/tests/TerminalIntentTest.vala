@@ -37,10 +37,25 @@ private bool rejects (HashTable<string, Variant>[] commands, string entry = "") 
     return false;
 }
 
+/* The fixture of the cases that read desktop entries: a folder of its own, removed afterwards */
+private string scratch;
+
+private void scratch_up () {
+    try {
+        scratch = DirUtils.make_tmp ("intent-test-XXXXXX");
+    } catch (FileError e) {
+        error ("%s", e.message);
+    }
+}
+
+private void scratch_down () {
+    FileUtils.unlink (Path.build_filename (scratch, "entry.desktop"));
+    DirUtils.remove (scratch);
+}
+
 private string desktop_entry (string body) {
     try {
-        string path;
-        FileUtils.close (FileUtils.open_tmp ("intent-XXXXXX.desktop", out path));
+        var path = Path.build_filename (scratch, "entry.desktop");
         FileUtils.set_contents (path, body);
         return path;
     } catch (Error e) {
@@ -89,7 +104,8 @@ private void main (string[] args) {
         }
     });
 
-    Test.add_func ("/parse/desktop-entry", () => {
+    var entries = new TestSuite ("desktop-entries");
+    entries.add (new TestCase ("desktop-entry", scratch_up, () => {
         var path = desktop_entry ("[Desktop Entry]\nName=Editor\nPath=/opt/editor\nType=Application\n");
         try {
             var request = parse ({ table (), command ("working_directory", bytes ("/srv")) }, path);
@@ -99,11 +115,9 @@ private void main (string[] args) {
         } catch (DBusError e) {
             error (e.message);
         }
+    }, scratch_down));
 
-        FileUtils.unlink (path);
-    });
-
-    Test.add_func ("/parse/invalid", () => {
+    entries.add (new TestCase ("invalid", scratch_up, () => {
         assert_true (rejects ({ command ("env", new Variant.bytestring_array ({ "NOVALUE" })) }));
         assert_true (rejects ({ command ("env", new Variant.bytestring_array ({ "=x" })) }));
         assert_true (rejects ({ command ("exec", new Variant.string ("ls")) }));
@@ -120,8 +134,8 @@ private void main (string[] args) {
         assert_true (rejects ({}, "/nonexistent.desktop"));
         var path = desktop_entry ("not a key file");
         assert_true (rejects ({}, path));
-        FileUtils.unlink (path);
-    });
+    }, scratch_down));
+    TestSuite.get_root ().add_suite ((owned) entries);
 
     Test.run ();
 }
